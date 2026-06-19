@@ -17,3 +17,9 @@ Thumbs.db
 
 # Node (only if you add tooling later)
 node_modules/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example
