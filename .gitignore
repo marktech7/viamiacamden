@@ -1,0 +1,19 @@
+# Dev scratch / local-only
+scratch.py
+scratch2.py
+extracted_menu.txt
+*.code-workspace
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Never commit secrets or local env files
+.dev.vars
+.env
+.env.*
+*.secret
+
+# Node (only if you add tooling later)
+node_modules/

@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Via Mia Pizza Camden | Best Quality Pizzas in San Jose</title>
+    <meta name="description" content="Best Quality Pizzas and Fresh Food at an affordable Price. Made from only the freshest and finest Ingredients. Experience our delicious Pizza Masterpiece in San Jose, CA.">
+    <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16x16.png">
+    <link rel="icon" type="image/x-icon" href="img/favicon.ico">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#C62828">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Via Mia Pizza">
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="#home" class="logo">
+                <img src="img/new logo.jpeg" alt="Via Mia Pizza" class="logo-img">
+            </a>
+            <nav class="nav-links">
+                <a href="#menu">Menu</a>
+                <a href="#coupons">Coupons</a>
+                <a href="#contact">Contact</a>
+            </nav>
+            <div class="nav-buttons-container">
+                <div class="halal-badge">
+                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/07aa85b7-d78f-4921-4b30-48242c70e400/public" alt="Halal Certified" class="halal-img">
+                </div>
+                <div class="nav-buttons">
+                    <a href="tel:408-264-6222" class="btn btn-outline">Call Now</a>
+                    <a href="https://togoorder.com/web/1491#/" class="btn btn-primary" target="_blank">Order Online</a>
+                    <button type="button" class="btn btn-cart" id="cart-toggle" aria-label="Open cart">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                        <span class="cart-count" id="cart-count" hidden>0</span>
+                    </button>
+                </div>
+            </div>
+            <button class="mobile-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+        <div class="mobile-menu">
+            <a href="#menu">Menu</a>
+            <a href="#coupons">Coupons</a>
+            <a href="#contact">Contact</a>
+            <a href="tel:408-264-6222" class="btn btn-outline">Call Now</a>
+            <a href="https://togoorder.com/web/1491#/" class="btn btn-primary" target="_blank">Order Online</a>
+            <button type="button" class="btn btn-primary" id="cart-toggle-mobile">View Cart (<span id="cart-count-mobile">0</span>)</button>
+        </div>
+    </header>
+
+    <div id="pwa-banner" class="pwa-banner" hidden>
+        <span class="pwa-banner-text">Add Via Mia to your Home Screen</span>
+        <button id="pwa-install-btn" class="btn btn-primary pwa-install-btn">Install</button>
+        <button id="pwa-dismiss-btn" class="pwa-dismiss-btn" aria-label="Dismiss">&#x2715;</button>
+    </div>
+
+    <main>
+        <section class="hero" id="home">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <h1>Via Mia Pizza Camden</h1>
+                <p>Best Quality Pizzas and Fresh Food at an affordable Price. Made from only the freshest and finest Ingredients. Experience our delicious Pizza Masterpiece.</p>
+                <div class="hero-actions">
+                    <a href="https://togoorder.com/web/1491#/" class="btn btn-primary btn-large" target="_blank">Order Online</a>
+                    <a href="#menu" class="btn btn-secondary btn-large">Menu</a>
+                    <a href="tel:408-264-6222" class="btn btn-outline-white btn-large">Call Now</a>
+                </div>
+                <div class="address-badge">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    5251 Camden Ave, San Jose, CA 95124
+                </div>
+            </div>
+        </section>
+
+        <!-- Coupons Section -->
+        <section id="coupons" class="section section-light">
+            <div class="container text-center">
+                <h2>Special Offers</h2>
+                <p class="subtitle">Save on your next order with our exclusive coupons.</p>
+                <div class="coupon-display">
+                    <img src="img/coupons.png" alt="Via Mia Pizza Coupons & Special Offers" class="coupon-img">
+                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/282878fe-052e-4fcb-417b-05aea4d5f700/public" alt="Via Mia Pizza Special Offer" class="coupon-img">
+                    <div class="coupon-download">
+                        <p>Print or save our coupons and bring them in on your next visit!</p>
+                        <a href="img/coupons.png" download="via-mia-coupons.png" class="btn btn-primary btn-large">Download Coupons</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="menu" class="section menu-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Our Full Menu</h2>
+                    <p>Made from only the freshest and finest ingredients.</p>
+                </div>
+
+                <div class="menu-layout">
+                    <aside class="menu-sidebar">
+                        <nav class="menu-nav">
+                            <div class="nav-group">
+                                <div class="nav-group-title">PIZZA</div>
+                                <div class="nav-group-items">
+                                    <a href="#meat-pizzas" class="menu-nav-link active">Meat Pizzas</a>
+                                    <a href="#chicken-pizzas" class="menu-nav-link">Chicken Pizzas</a>
+                                    <a href="#veggie-pizzas" class="menu-nav-link">Veggie Pizzas</a>
+                                    <a href="#create-your-own" class="menu-nav-link">Create Your Own</a>
+                                </div>
+                            </div>
+                            <div class="nav-group">
+                                <div class="nav-group-title">APPETIZERS</div>
+                                <div class="nav-group-items">
+                                    <a href="#appetizers-breads" class="menu-nav-link">Breads</a>
+                                    <a href="#appetizers-wings" class="menu-nav-link">Wings & Sides</a>
+                                    <a href="#appetizers-salads" class="menu-nav-link">Salads</a>
+                                </div>
+                            </div>
+                            <div class="nav-group">
+                                <div class="nav-group-title">MEALS</div>
+                                <div class="nav-group-items">
+                                    <a href="#meal-deals" class="menu-nav-link">Combo Deals</a>
+                                </div>
+                            </div>
+                            <div class="nav-group">
+                                <div class="nav-group-title">EXTRAS</div>
+                                <div class="nav-group-items">
+                                    <a href="#dipping-sauces" class="menu-nav-link">Dipping Sauces</a>
+                                    <a href="#desserts" class="menu-nav-link">Desserts</a>
+                                    <a href="#beverages" class="menu-nav-link">Beverages</a>
+                                </div>
+                            </div>
+                        </nav>
+                    </aside>
+
+                    <div class="menu-content">
+                        <!-- Pizzas Section -->
+                        <h3 class="menu-category">Specialty Pizzas</h3>
+
+                        <div id="meat-pizzas" class="menu-section-target">
+                            <h4 class="menu-subcategory">Meat Pizzas</h4>
+                            <div class="menu-grid">
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/1abad038-c432-41be-deec-bf0261d6ab00/public" alt="Pepperoni Blast" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>1. Pepperoni Blast</h3><p>Via Mia tomato sauce, Via Mia mozzarella cheese, double pepperoni, double cheese.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/1818191f-0fa0-4528-dd91-d55018f04c00/public" alt="Combination" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>3. Combination</h3><p>Salami, pepperoni, fresh mushrooms, green pepper, linguica, black olives, Italian sausage, ground beef.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/a3e8abc5-58a2-475e-79e8-8add75da1b00/public" alt="Supreme" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>4. Supreme</h3><p>Pepperoni, ham, Italian Sausage, fresh mushrooms, green pepper, black olives, red onions.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/dcec151b-43f5-4732-c4a8-333be0b55000/public" alt="All Meat" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>6. All Meat</h3><p>Salami, pepperoni, linguica, ham, italian sausage, ground beef.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/1f293048-134a-4be7-a2d5-2c0cd868f300/public" alt="Italiana" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>9. Italiana</h3><p>Creamy garlic sauce, pepperoni, Italian sausage, fresh mushrooms, tomatoes, green onions, fresh chopped garlic.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/92523b06-68f9-4227-b1f4-0a033ff27a00/public" alt="Hawaiian" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>11. Hawaiian</h3><p>Ham, pineapple, extra cheese.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/a10c4a07-3644-46aa-c0ac-3f849f730e00/public" alt="Mediterranean" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>18. Mediterranean</h3><p>Chopped fresh garlic, tomatoes, red & green onions, ground beef marinated with lemon & herbs, topped with feta cheese.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/2bcc253f-09ca-48c8-5bed-5e9410b35900/public" alt="Via Mia Steak" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>28. Via Mia Steak</h3><p>Creamy garlic sauce, steak, red onions, mushrooms, topped with cilantro.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/018a4601-aa5c-4af0-116a-20a12267dc00/public" alt="Mariachi" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>29. Mariachi</h3><p>Spicy sauce, steak, red onions, green peppers, roma tomatoes, topped with cilantro.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/d96dbe0a-333f-4b41-9cd3-8e959f5fd100/public" alt="Siciliana Beef" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>32. Siciliana Beef</h3><p>Seasoned beef, red onions, zucchini, roma tomato.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/01120acb-a9cf-4221-6f5e-41f2aaf91b00/public" alt="Via Margarita" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>33. Via Margarita</h3><p>Basil, roma tomatoes, garlic, pepperoni.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/a39c8d3d-3841-4914-e12e-02bf5aaa3d00/public" alt="Via Mia Gyros" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>34. Via Mia Gyros</h3><p>Garlic sauce, Gyro slice, red onions, roma tomatoes, pepperoncini.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/682c7b8a-7ccd-4f2c-95a9-42de0552d700/public" alt="Mexicana" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>10. Mexicana</h3><p>Jalapeno peppers, green pepper, red onions, sausage, tomatoes.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="chicken-pizzas" class="menu-section-target">
+                            <h4 class="menu-subcategory">Chicken Pizzas</h4>
+                            <div class="menu-grid">
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/40a6ef2b-6728-45ca-bb95-6db4ff5c4800/public" alt="Via Mia Chicken" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>2. Via Mia Chicken</h3><p>Creamy garlic sauce, grilled chicken, fresh mushrooms, red onions, topped with fresh cilantro & lemon pepper.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/1cb0340a-8300-4bde-bef8-3744e2d4d900/public" alt="BBQ Chicken" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>15. BBQ Chicken</h3><p>BBQ sauce, marinated chicken, tomatoes, red onions, zucchini.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/80124436-64bb-4384-9369-d2a844117500/public" alt="Founder's Special" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>21. Founder's Special</h3><p>Pesto sauce, grilled chicken, fresh garlic, red onions, fresh tomatoes, mushrooms, artichoke hearts.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/47252863-cdc5-4abf-e5f3-ee82ae545400/public" alt="Chipotle Chicken" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>22. Chipotle Chicken</h3><p>Chipotle sauce, grilled chicken, roma tomato, red onion, and mushrooms.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/1c4dc5bc-34cc-42b0-21c7-cd22b5b20600/public" alt="Alfredo Chicken" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>23. Alfredo Chicken</h3><p>Alfredo sauce, grilled chicken, red onion, tomatoes, mushrooms, and artichoke hearts.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/bf8815c6-8ab5-4f41-8344-ae1604029e00/public" alt="BBQ Hawaiian" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>25. BBQ Hawaiian</h3><p>BBQ sauce, BBQ chicken, red onion, ham, and pineapple.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/2561b3a7-5078-43cf-018e-d429d20b4f00/public" alt="Chicken Spinaci" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>26. Chicken Spinaci</h3><p>Creamy garlic sauce, grilled chicken, spinach, tomatoes, crisp bacon and red onions.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/3b3198fd-d53f-4e09-6a15-09fa66c66100/public" alt="Via Milano" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>30. Via Milano</h3><p>Spicy sauce, roma tomatoes, onion, green peppers & grilled chicken topped with cilantro.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/e0b536aa-251f-4fd1-6e2f-78448eecc800/public" alt="Chicken Bacon Ranch" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>35. Chicken Bacon Ranch</h3><p>Ranch sauce, grilled chicken, crispy bacon, red onions, roma tomatoes, topped with cilantro.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="veggie-pizzas" class="menu-section-target">
+                            <h4 class="menu-subcategory">Veggie Pizzas</h4>
+                            <div class="menu-grid">
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/07397bb4-b12a-42fc-86b3-8f258276bc00/public" alt="Fajitas" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>19. Fajitas</h3><p>Grilled chicken (optional), onion, fresh zucchini, tomatoes, topped with cheddar cheese.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/e7825a6e-5283-4638-bd0b-24479608a400/public" alt="Vegetarian" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>5. Vegetarian</h3><p>Fresh mushrooms, fresh tomatoes, green pepper, black olives, red onions.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/869887d5-0ae1-41c2-f243-eb80d4865100/public" alt="Greek Feta" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>8. Greek Feta</h3><p>Marinated artichoke hearts, mushrooms, olives, fresh tomatoes, green pepper, red onions, topped with feta cheese.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/3930ac73-64c0-4ba3-d7e5-7e61c270d900/public" alt="Garlic Spinach" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>24. Garlic Spinach</h3><p>Creamy garlic sauce, spinach, mushrooms, tomatoes, feta cheese and fresh garlic.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/d9255403-afd3-4ad4-9acf-f3d5ed616200/public" alt="Via Tuscana" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>31. Via Tuscana</h3><p>Pesto sauce, Mushrooms, Spinach, Sun dried tomatoes, Feta cheese, Garlic.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/1eba7235-13b8-4532-dcdf-114a75ac0500/public" alt="Garden Blast" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>7. Garden Blast</h3><p>Fresh mushrooms, fresh tomatoes, green pepper, black olives, red onions, fresh zucchini, marinated artichoke hearts, broccoli.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/7bbe865b-2160-4e74-3840-5f5fac74c500/public" alt="Via Mia Artichoke" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>13. Via Mia Artichoke</h3><p>Pesto sauce, spinach, marinated artichoke hearts, tomatoes.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/3ee4f498-85e6-48a4-384f-63abdaceee00/public" alt="Via Mia Pesto" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>12. Via Mia Pesto</h3><p>Pesto sauce, black olives, fresh mushrooms, fresh chopped garlic.</p><span class="price">M $24.99 | L $29.99 | XL $39.99 | PTY $69.99</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="create-your-own" class="menu-section-target">
+                            <h4 class="menu-subcategory">Create Your Own Pizza</h4>
+                            <div class="menu-grid">
+                                <div class="menu-card" style="grid-column: 1 / -1;"><div class="menu-card-content">
+                                    <h3>Build Your Masterpiece</h3>
+                                    <p><strong>Base Prices:</strong> M $15.35 | L $21.49 | XL $29.99</p>
+                                    <p><strong>Toppings (each):</strong> M $1.99 | L $2.48 | XL $2.99</p>
+                                    <p><strong>Crusts:</strong> Original medium crust, Thin crust, Extra thick crust, 12" Gluten Free Crust</p>
+                                    <p><strong>Sauces:</strong> Via Mia Tomato Sauce, Via Mia BBQ Sauce*, Via Mia Creamy Garlic*, Via Mia Pesto Sauce*, Chipotle Sauce</p>
+                                    <p><strong>Meat Toppings:</strong> Ground Beef, Grilled Chicken*, Salami, Linguica, Sausage, Pepperoni, Ham, Bacon</p>
+                                    <p><strong>Veggie Toppings:</strong> Chopped Garlic, Zucchini, Pineapple, Mild Peppers, Black Olives, Red Onions, Spinach, Marinated Artichoke Hearts*, Green Peppers, Broccoli, Mushrooms, Roma Tomatoes, Pesto*, Sundried Tomato*</p>
+                                    <p><strong>Other:</strong> Feta Cheese*, Extra Cheese, Extra Thick Crust, Extra Sauces, Jalapeno Peppers, Anchovies*</p>
+                                    <p><small>*Premium toppings may have an additional charge.</small></p>
+                                </div></div>
+                            </div>
+                        </div>
+
+                        <!-- Appetizers Section -->
+                        <h3 class="menu-category">Appetizers</h3>
+
+                        <div id="appetizers-breads" class="menu-section-target">
+                            <h4 class="menu-subcategory">Breads</h4>
+                            <div class="menu-grid">
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/c4dcfe31-58e5-46cc-6525-451471ba4100/public" alt="Garlic Bread" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Garlic Bread</h3><p>Half loaf French bread. Special garlic sauce and Via Mia spices, topped with mozzarella cheese.</p><span class="price">$7.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/c545edc4-cb65-4674-68a6-89755149c300/public" alt="Via Mia Greek Bread" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Via Mia Greek Bread</h3><p>Pizza bread dusted with Via Mia Feta cheese and Via Mia seasoning.</p><span class="price">$9.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/c9d28953-733f-4faa-8614-576656af6600/public" alt="Via Mia Cheesy Bread" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Via Mia Cheesy Bread</h3><p>Pizza bread topped with fresh mozzarella cheese.</p><span class="price">$9.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/9715bbe6-de40-452a-3270-7c18b246ab00/public" alt="Via Mia Pesto Bread" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Via Mia Pesto Bread</h3><p>Pizza bread, pesto sauce, dusted with fresh mozzarella cheese.</p><span class="price">$10.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/e44bb17c-3294-4eb4-751a-7f816c065200/public" alt="Bread Stix" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Bread Stix</h3><p>7 Bread Sticks with one Dipping Sauce.</p><span class="price">$7.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/3fdd93e3-a252-4b33-d46c-b1a821880f00/public" alt="Pepperoni Stix" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Pepperoni Stix</h3><p>Pizza bread, pepperoni, dusted with fresh mozzarella cheese.</p><span class="price">$10.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/449ad0ad-f6a6-4faa-5660-f437eade7400/public" alt="Jalapeno Stix" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Jalapeno Stix</h3><p>Pizza bread topped with mozzarella cheese and sliced jalapeno peppers.</p><span class="price">$10.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/300a72d7-f7b3-4b90-8db3-4aecec3f9900/public" alt="Garlic Knots" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Garlic Knots</h3><p>6 Pcs Garlic Knots with dipping sauce.</p><span class="price">$8.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/6f6a13b5-1bbe-44a3-ab09-72aea6e18700/public" alt="Calzone" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Calzone</h3><p>Up to 3 Toppings.</p><span class="price">$15.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/1f9a90d1-3678-46f5-7e3c-4162b2e89c00/public" alt="Bacon Ranch Sticks" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Bacon Ranch Sticks</h3><p>Pizza bread topped with fresh mozzarella, crispy bacon, and ranch sauce.</p><span class="price">$10.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/9b85d937-3c0a-41d0-1468-acbea9b44700/public" alt="Mozzarella Sticks" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Mozzarella Sticks</h3><p>10 pieces of golden-fried mozzarella sticks served with pizza sauce or ranch.</p><span class="price">$9.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/7e387d86-8462-40a7-ec23-72b39673a800/public" alt="Bruschetta Bread" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Bruschetta Bread</h3><p>Pizza bread topped with roma tomatoes, fresh basil, and olive oil.</p><span class="price">$9.49</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="appetizers-wings" class="menu-section-target">
+                            <h4 class="menu-subcategory">Wings & Sides</h4>
+                            <div class="menu-grid">
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/cde0c10c-07e0-4f43-e48d-72a0d7864e00/public" alt="Via Mia Hot Wings" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Via Mia Hot Wings / Buffalo Wings</h3><p>Classic bone-in buffalo wings.</p><span class="price">8 for $12.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/00b16bed-2d32-4431-0d5b-5f2ada84b600/public" alt="Honey BBQ Wings" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Honey BBQ Wings</h3><p>Sweet and savory bone-in BBQ wings.</p><span class="price">8 for $12.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/f43d7c51-ddc1-4736-5121-cc42d5a50d00/public" alt="Boneless Buffalo Wings" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Boneless Buffalo Wings</h3><p>Tender boneless wings in classic buffalo sauce.</p><span class="price">12 for $13.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/8e1223c9-b1d0-4090-2489-712586efe700/public" alt="Boneless BBQ Wings" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Boneless BBQ Wings</h3><p>Tender boneless wings tossed in BBQ sauce.</p><span class="price">12 for $13.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/ba500bf3-54bd-42e7-c9da-b199e857da00/public" alt="Boneless Teriyaki Wings" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Boneless Teriyaki Wings</h3><p>Tender boneless wings in teriyaki sauce.</p><span class="price">12 for $10.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/07cdef71-76b6-4ed6-1e57-a952543b4b00/public" alt="Boneless Mango Habanero Wings" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Boneless Mango Habanero Wings</h3><p>Tender boneless wings in sweet and spicy mango habanero sauce.</p><span class="price">12 for $10.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/a6b06a49-f4a8-453e-1f49-10b625572000/public" alt="Jalapeno Poppers" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Jalapeno Poppers</h3><p>10 pieces of cream cheese-filled jalapeños, fried golden, served with ranch.</p><span class="price">$9.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/b4cae3ee-f411-4792-8097-bfb1b5015200/public" alt="Oven Baked Onion Rings" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Oven Baked Onion Rings</h3><p>Crispy oven baked onion rings served with sauce.</p><span class="price">$9.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/4ff07111-fdd7-4058-cbad-56b3b4dce200/public" alt="Oven Baked Potato Wedges" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Oven Baked Potato Wedges</h3><p>Crispy exterior, soft center, skin-on potato wedges.</p><span class="price">$9.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/e420bc84-2f72-4cfe-0704-deafc3e64d00/public" alt="Chicken Tenders" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Chicken Tenders</h3><p>Crispy golden chicken tenders.</p><span class="price">7pcs for $12.99</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="appetizers-salads" class="menu-section-target">
+                            <h4 class="menu-subcategory">Salads</h4>
+                            <div class="menu-grid">
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/3894628e-8cc2-4510-92d5-e3c608ef0c00/public" alt="Via Mia Chef Salad" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Via Mia Chef Salad</h3><p>Lettuce, ham, cucumber, tomatoes, cheese, olives, pepperoncini and carrots.</p><span class="price">$9.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/1b663bcf-e269-4c79-55c7-b8c51ea83600/public" alt="Via Mia Garden Salad" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Via Mia Garden Salad</h3><p>Lettuce, tomatoes, cheese, artichoke hearts, olives, cucumber, pepperoncini and carrots.</p><span class="price">$8.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/b6c34c04-0ec2-44d6-4dee-da9431162100/public" alt="Chicken Caesar Salad" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Chicken Caesar Salad</h3><p>Lettuce, Parmesan cheese, croutons, grilled chicken and Caesar dressing.</p><span class="price">$9.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/0c42fcd0-0fe3-438a-b694-90b2c7ad1c00/public" alt="Via Mia Chicken Salad" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Via Mia Chicken Salad</h3><p>Lettuce, tomatoes, cheese, olives, cucumber, pepperoncini, carrots and grilled chicken.</p><span class="price">$10.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/dcd979ed-3b4c-48d0-0eba-4e7f16802c00/public" alt="Via Mia Greek Salad" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Via Mia Greek Salad</h3><p>Lettuce, cherry tomatoes, onion, olives, cucumber, artichoke hearts, carrots, pepperoncini, and feta cheese.</p><span class="price">$9.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/c33d007f-92d4-4c48-4fd1-ec83f3268d00/public" alt="Caesar Salad" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Caesar Salad</h3><p>Iceberg lettuce, croutons, Parmesan cheese, and Caesar dressing.</p><span class="price">$7.99</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Meals Section -->
+                        <h3 class="menu-category">Meals</h3>
+
+                        <div id="meal-deals" class="menu-section-target">
+                            <div class="meals-pickup-badge">For Pickup Only</div>
+                            <h4 class="menu-subcategory">Combo Deals</h4>
+                            <div class="menu-grid">
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/8694a6c8-7c55-4431-b6ac-d9b66b35e800/public" alt="Meal 1" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content">
+                                        <h3>Meal 1</h3>
+                                        <p>1 medium 1 topping pizza, cheesy bread and 2 liter soda.</p>
+                                        <span class="price">$22.99</span>
+                                    </div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/6e683da2-8b3f-4d9c-38f6-5dddc6f10e00/public" alt="Meal 2" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content">
+                                        <h3>Meal 2</h3>
+                                        <p>2 medium 1 topping pizzas, cheesy bread and 2 liter soda.</p>
+                                        <span class="price">$30.99</span>
+                                    </div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/4deab9a0-3d53-42b3-1206-898b293bda00/public" alt="Meal 3" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content">
+                                        <h3>Meal 3</h3>
+                                        <p>1 large 1 topping pizza, cheesy bread and 2 liter soda.</p>
+                                        <span class="price">$26.99</span>
+                                    </div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/161f8812-68f9-411e-4740-661b3782c200/public" alt="Meal 4" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content">
+                                        <h3>Meal 4</h3>
+                                        <p>2 large 1 topping pizzas, cheesy bread and 2 liter soda.</p>
+                                        <span class="price">$36.99</span>
+                                    </div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/41c45687-9f70-44ef-a1a3-da8f7773c400/public" alt="Meal 5" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content">
+                                        <h3>Meal 5</h3>
+                                        <p>1 medium 1 topping pizza, 10 wings, garlic bread and 2 liter soda.</p>
+                                        <span class="price">$29.99</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Extras Section -->
+                        <h3 class="menu-category">Extras</h3>
+
+                        <div id="dipping-sauces" class="menu-section-target">
+                            <h4 class="menu-subcategory">Dipping Sauces</h4>
+                            <div class="menu-grid">
+                                <div class="menu-card"><div class="menu-card-content"><h3>Creamy Garlic Sauce</h3><p>Pungent and savory house-made garlic sauce.</p><span class="price">$1.99</span></div></div>
+                                <div class="menu-card"><div class="menu-card-content"><h3>BBQ Sauce</h3><p>Classic smoky barbecue dipping sauce.</p><span class="price">$1.99</span></div></div>
+                                <div class="menu-card"><div class="menu-card-content"><h3>Ranch Sauce</h3><p>Creamy house ranch dressing.</p><span class="price">$1.49</span></div></div>
+                                <div class="menu-card"><div class="menu-card-content"><h3>Pizza Sauce</h3><p>Via Mia signature tomato pizza sauce.</p><span class="price">$0.99</span></div></div>
+                                <div class="menu-card"><div class="menu-card-content"><h3>Pesto Sauce</h3><p>Fresh basil pesto dipping sauce.</p><span class="price">$3.99</span></div></div>
+                                <div class="menu-card"><div class="menu-card-content"><h3>Jalapeno Sauce</h3><p>Spicy jalapeño hot sauce.</p><span class="price">$0.20</span></div></div>
+                            </div>
+                        </div>
+
+                        <div id="desserts" class="menu-section-target">
+                            <h4 class="menu-subcategory">Desserts</h4>
+                            <div class="menu-grid">
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/22d7bbbd-5520-465c-b154-03f8b475d000/public" alt="Chocolate Chip Pizza Cookie" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Chocolate Chip Pizza Cookie</h3><p>8-inch warm chocolate chip cookie baked fresh.</p><span class="price">$9.99</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/7d2e32b0-a9ac-4026-5a9e-9ae5f1a29600/public" alt="Pizza Brownie" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>Pizza Brownie</h3><p>8-inch warm brownie baked fresh.</p><span class="price">$9.99</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="beverages" class="menu-section-target">
+                            <h4 class="menu-subcategory">Beverages</h4>
+                            <div class="menu-grid">
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/65d9ffce-8b74-4e5d-14d4-7b2710502400/public" alt="12 oz. Canned Soda" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>12 oz. Canned Soda</h3><p>Assorted varieties available.</p><span class="price">$1.49</span></div>
+                                </div>
+                                <div class="menu-card">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/a7154ed3-c440-4adf-32c5-ff7122baf400/public" alt="2 Liter Bottle Drink" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content"><h3>2 Liter Bottle Drink</h3><p>Assorted varieties available.</p><span class="price">$3.99</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="menu-cta">
+                            <a href="https://togoorder.com/web/1491#/" class="btn btn-primary btn-large" target="_blank">Order Online Now</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="section">
+            <div class="container contact-container">
+                <div class="contact-info">
+                    <h2>Visit Us</h2>
+                    <div class="info-item">
+                        <strong>Address:</strong>
+                        <p>5251 Camden Ave.<br>San Jose, CA 95124</p>
+                    </div>
+                    <div class="info-item">
+                        <strong>Phone:</strong>
+                        <p><a href="tel:408-264-6222">(408) 264-6222</a></p>
+                    </div>
+                    <div class="info-item">
+                        <strong>Hours:</strong>
+                        <p>Sun to Thurs: 10:30am – 9pm<br>Fri and Sat: 10:30am – 10pm</p>
+                    </div>
+                    <div class="contact-actions">
+                        <a href="https://togoorder.com/web/1491#/" class="btn btn-primary" target="_blank">Order Now</a>
+                        <a href="tel:408-264-6222" class="btn btn-outline">Call Us</a>
+                    </div>
+                </div>
+                <div class="contact-map">
+                    <div class="map-placeholder">
+                        <iframe src="https://www.google.com/maps?q=5251+Camden+Ave,+San+Jose,+CA+95124&output=embed" width="100%" height="100%" style="border:0; border-radius: 12px;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-brand">
+                <img src="img/new logo.jpeg" alt="Via Mia Pizza" class="footer-logo">
+                <p>Best Quality Pizzas and Fresh Food.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <a href="#menu">Menu</a>
+                <a href="#coupons">Coupons</a>
+                <a href="https://togoorder.com/web/1491#/" target="_blank">Order Online</a>
+            </div>
+            <div class="footer-contact">
+                <h4>Contact</h4>
+                <p>5251 Camden Ave, San Jose, CA 95124</p>
+                <p><a href="tel:408-264-6222">(408) 264-6222</a></p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Via Mia Pizza Camden. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+    <!-- Cart slide-out panel -->
+    <div class="cart-overlay" id="cart-overlay" hidden></div>
+    <aside class="cart-panel" id="cart-panel" aria-label="Shopping cart" hidden>
+        <div class="cart-header">
+            <h2>Your Order</h2>
+            <button type="button" class="cart-close" id="cart-close" aria-label="Close cart">&#x2715;</button>
+        </div>
+
+        <div class="cart-ordertype">
+            <label><input type="radio" name="order-type" value="pickup" checked> Pickup</label>
+            <label><input type="radio" name="order-type" value="delivery"> Delivery</label>
+        </div>
+
+        <div class="cart-items" id="cart-items">
+            <p class="cart-empty">Your cart is empty. Add items from the menu.</p>
+        </div>
+
+        <div class="cart-summary" id="cart-summary" hidden>
+            <div class="cart-row"><span>Subtotal</span><span id="cart-subtotal">$0.00</span></div>
+            <div class="cart-row cart-row-delivery" id="cart-delivery-row" hidden><span>Delivery fee</span><span id="cart-delivery">$0.00</span></div>
+            <div class="cart-row"><span>Tax (9.375%)</span><span id="cart-tax">$0.00</span></div>
+            <div class="cart-row cart-total"><span>Total</span><span id="cart-total">$0.00</span></div>
+            <button type="button" class="btn btn-primary btn-large btn-checkout" id="cart-checkout-btn">Checkout</button>
+        </div>
+    </aside>
+
+    <!-- Checkout modal -->
+    <div class="checkout-overlay" id="checkout-overlay" hidden>
+        <div class="checkout-modal" role="dialog" aria-modal="true" aria-label="Checkout">
+            <button type="button" class="checkout-close" id="checkout-close" aria-label="Close checkout">&#x2715;</button>
+            <h2>Checkout</h2>
+            <form id="checkout-form" novalidate>
+                <div class="field"><label for="co-name">Name</label><input type="text" id="co-name" name="name" autocomplete="name" required></div>
+                <div class="field"><label for="co-phone">Phone</label><input type="tel" id="co-phone" name="phone" autocomplete="tel" required></div>
+                <div class="field"><label for="co-email">Email</label><input type="email" id="co-email" name="email" autocomplete="email" required></div>
+                <div class="field field-delivery" id="co-address-field" hidden>
+                    <label for="co-address">Delivery address</label>
+                    <input type="text" id="co-address" name="address" autocomplete="street-address">
+                </div>
+                <div class="field">
+                    <label>Card details</label>
+                    <div id="card-element" class="card-element"></div>
+                </div>
+                <div class="checkout-total-line">Total due: <strong id="co-total">$0.00</strong></div>
+                <div class="checkout-error" id="checkout-error" hidden></div>
+                <button type="submit" class="btn btn-primary btn-large" id="co-pay-btn">Pay Now</button>
+                <p class="checkout-secure">🔒 Secure payment processed by Shift4</p>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/scripts.js"></script>
+    <!-- Checkout config (Shift4 public key + endpoint). Shift4 checkout.js is loaded on demand by cart.js. -->
+    <script src="js/config.js"></script>
+    <script src="js/cart.js"></script>
+</body>
+</html>

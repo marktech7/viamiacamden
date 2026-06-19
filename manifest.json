@@ -1,0 +1,25 @@
+{
+  "name": "Via Mia Pizza Camden",
+  "short_name": "Via Mia Pizza",
+  "description": "Best Quality Pizzas and Fresh Food at an affordable Price. Made from only the freshest and finest Ingredients.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#C62828",
+  "categories": ["food", "restaurant"],
+  "icons": [
+    {
+      "src": "img/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "img/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
