@@ -76,6 +76,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function closeMobileMenu() {
+        // Bail if the menu isn't open — otherwise the ESC handler below would
+        // clear a scroll lock that the cart/checkout panels are relying on.
+        if (!mobileMenu.classList.contains('active')) return;
         mobileToggle.classList.remove('active');
         mobileMenu.classList.remove('active');
         mobileOverlay.classList.remove('active');

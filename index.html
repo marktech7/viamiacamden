@@ -34,7 +34,7 @@
                 </div>
                 <div class="nav-buttons">
                     <a href="tel:408-264-6222" class="btn btn-outline">Call Now</a>
-                    <a href="https://togoorder.com/web/1491#/" class="btn btn-primary" target="_blank">Order Online</a>
+                    <button type="button" class="btn btn-primary js-order-online">Order Online</button>
                     <button type="button" class="btn btn-cart" id="cart-toggle" aria-label="Open cart">
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
                         <span class="cart-count" id="cart-count" hidden>0</span>
@@ -52,7 +52,7 @@
             <a href="#coupons">Coupons</a>
             <a href="#contact">Contact</a>
             <a href="tel:408-264-6222" class="btn btn-outline">Call Now</a>
-            <a href="https://togoorder.com/web/1491#/" class="btn btn-primary" target="_blank">Order Online</a>
+            <button type="button" class="btn btn-primary js-order-online">Order Online</button>
             <button type="button" class="btn btn-primary" id="cart-toggle-mobile">View Cart (<span id="cart-count-mobile">0</span>)</button>
         </div>
     </header>
@@ -70,7 +70,7 @@
                 <h1>Via Mia Pizza Camden</h1>
                 <p>Best Quality Pizzas and Fresh Food at an affordable Price. Made from only the freshest and finest Ingredients. Experience our delicious Pizza Masterpiece.</p>
                 <div class="hero-actions">
-                    <a href="https://togoorder.com/web/1491#/" class="btn btn-primary btn-large" target="_blank">Order Online</a>
+                    <a href="#menu" class="btn btn-primary btn-large">Order Online</a>
                     <a href="#menu" class="btn btn-secondary btn-large">Menu</a>
                     <a href="tel:408-264-6222" class="btn btn-outline-white btn-large">Call Now</a>
                 </div>
@@ -527,7 +527,7 @@
                         </div>
 
                         <div class="menu-cta">
-                            <a href="https://togoorder.com/web/1491#/" class="btn btn-primary btn-large" target="_blank">Order Online Now</a>
+                            <button type="button" class="btn btn-primary btn-large js-order-online">View Cart &amp; Checkout</button>
                         </div>
                     </div>
                 </div>
@@ -551,7 +551,7 @@
                         <p>Sun to Thurs: 10:30am – 9pm<br>Fri and Sat: 10:30am – 10pm</p>
                     </div>
                     <div class="contact-actions">
-                        <a href="https://togoorder.com/web/1491#/" class="btn btn-primary" target="_blank">Order Now</a>
+                        <a href="#menu" class="btn btn-primary">Order Now</a>
                         <a href="tel:408-264-6222" class="btn btn-outline">Call Us</a>
                     </div>
                 </div>
@@ -574,7 +574,7 @@
                 <h4>Quick Links</h4>
                 <a href="#menu">Menu</a>
                 <a href="#coupons">Coupons</a>
-                <a href="https://togoorder.com/web/1491#/" target="_blank">Order Online</a>
+                <a href="#menu">Order Online</a>
             </div>
             <div class="footer-contact">
                 <h4>Contact</h4>
@@ -613,6 +613,57 @@
             <button type="button" class="btn btn-primary btn-large btn-checkout" id="cart-checkout-btn">Checkout</button>
         </div>
     </aside>
+
+    <!-- Pizza customizer modal (crust / sauce / who-for / instructions / qty) -->
+    <div class="customizer-overlay" id="customizer-overlay" hidden>
+        <div class="customizer-modal" role="dialog" aria-modal="true" aria-label="Customize pizza">
+            <button type="button" class="customizer-close" id="customizer-close" aria-label="Close">&#x2715;</button>
+            <div class="customizer-header">
+                <h2 id="cz-name">Pizza</h2>
+                <p id="cz-desc" class="customizer-desc"></p>
+            </div>
+            <div class="customizer-body">
+                <div class="cz-group" id="cz-size-group">
+                    <h4 class="cz-group-title">Size — choose one</h4>
+                    <div class="cz-options" id="cz-size-options"></div>
+                </div>
+                <div class="cz-group">
+                    <h4 class="cz-group-title">Pizza Crust — choose one</h4>
+                    <div class="cz-options" id="cz-crust-options"></div>
+                </div>
+                <div class="cz-group">
+                    <h4 class="cz-group-title">Choice of Sauce — choose one</h4>
+                    <div class="cz-options" id="cz-sauce-options"></div>
+                </div>
+                <div class="cz-group">
+                    <h4 class="cz-group-title">Additional Toppings — optional</h4>
+                    <div class="cz-options cz-toppings-grid" id="cz-topping-options"></div>
+                </div>
+                <div class="cz-group cz-row">
+                    <div class="cz-field cz-field-who">
+                        <label for="cz-whofor">Who is this for? <span class="cz-optional">(optional)</span></label>
+                        <input type="text" id="cz-whofor" autocomplete="off" maxlength="60">
+                    </div>
+                    <div class="cz-field cz-field-qty">
+                        <label>How many?</label>
+                        <div class="cz-qty">
+                            <button type="button" class="cz-qty-btn" id="cz-qty-dec" aria-label="Decrease">&minus;</button>
+                            <span id="cz-qty-val">1</span>
+                            <button type="button" class="cz-qty-btn" id="cz-qty-inc" aria-label="Increase">+</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="cz-group">
+                    <label for="cz-notes">Special instructions</label>
+                    <p class="cz-note-warn">Please note: add-ons (e.g. extras, drinks, and sides) will not be honored.</p>
+                    <input type="text" id="cz-notes" autocomplete="off" maxlength="140">
+                </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-large customizer-add" id="cz-add">
+                Add to cart — <span id="cz-price">$0.00</span>
+            </button>
+        </div>
+    </div>
 
     <!-- Checkout modal -->
     <div class="checkout-overlay" id="checkout-overlay" hidden>

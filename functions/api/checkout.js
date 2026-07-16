@@ -78,6 +78,21 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
+  // Itemized order (with pizza crust/sauce/who-for/notes) into metadata so the
+  // kitchen can read the full order off the Shift4 dashboard charge.
+  const orderLines = items.map((l) => {
+    let s = `${l.qty}x ${l.name}`;
+    if (l.size && l.size !== 'Regular') s += ` (${l.size})`;
+    const mods = [l.crust, l.sauce].filter(Boolean).join(', ');
+    if (mods) s += ` [${mods}]`;
+    if (Array.isArray(l.toppings) && l.toppings.length) s += ` +${l.toppings.join(', ')}`;
+    if (l.whoFor) s += ` for ${l.whoFor}`;
+    if (l.notes) s += ` — note: ${l.notes}`;
+    return s;
+  });
+  // Shift4 metadata values are capped ~500 chars; keep it safe.
+  form.set('metadata[order]', orderLines.join(' | ').slice(0, 490));
+
   let res, data;
   try {
     res = await fetch(SHIFT4_API, {

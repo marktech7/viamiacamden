@@ -1048,6 +1048,15 @@ footer {
     background: rgba(0,0,0,0.5);
     z-index: 1000;
 }
+/* A `display` rule beats the UA's `[hidden] { display: none }`, so the panels
+   below (which set display:flex) would stay visible with the hidden attribute
+   set. Force hidden to win. */
+.cart-overlay[hidden],
+.cart-panel[hidden],
+.checkout-overlay[hidden],
+.customizer-overlay[hidden] {
+    display: none !important;
+}
 .cart-panel {
     position: fixed;
     top: 0;
@@ -1228,8 +1237,192 @@ footer {
     margin-top: 0.85rem;
 }
 
+/* Pizza customizer modal (ToGo-style crust / sauce / options) */
+.customizer-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+.customizer-modal {
+    position: relative;
+    background: var(--white);
+    border-radius: var(--radius-md);
+    width: 100%;
+    max-width: 520px;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+.customizer-close {
+    position: absolute;
+    top: 0.9rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    font-size: 1.15rem;
+    cursor: pointer;
+    color: var(--text-muted);
+    z-index: 1;
+}
+.customizer-header {
+    padding: 1.5rem 1.75rem 1rem;
+    border-bottom: 1px solid #eee;
+}
+.customizer-header h2 {
+    color: var(--secondary-color);
+    font-size: 1.45rem;
+    margin: 0 1.5rem 0 0;
+    line-height: 1.2;
+}
+.customizer-desc {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 0.4rem;
+}
+.customizer-body {
+    padding: 1.25rem 1.75rem;
+    overflow-y: auto;
+}
+.cz-group { margin-bottom: 1.5rem; }
+.cz-group:last-child { margin-bottom: 0; }
+.cz-group-title {
+    font-size: 0.82rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--secondary-color);
+    margin-bottom: 0.6rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid #eee;
+}
+.cz-options { display: flex; flex-direction: column; gap: 0.4rem; }
+.cz-option {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.6rem;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: var(--text-color);
+    transition: background 0.12s, border-color 0.12s;
+}
+.cz-option:hover { background: #f7f7f7; }
+.cz-option.selected { border-color: var(--primary-color); background: rgba(198,40,40,0.05); }
+.cz-radio {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid #bbb;
+    position: relative;
+}
+.cz-option.selected .cz-radio { border-color: var(--primary-color); }
+.cz-option.selected .cz-radio::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: var(--primary-color);
+}
+.cz-option-label { flex: 1 1 auto; }
+.cz-option-price { color: var(--text-muted); font-size: 0.9rem; white-space: nowrap; }
+.cz-option.selected .cz-option-price { color: var(--primary-color); font-weight: 600; }
+
+/* Additional toppings: multi-select checkboxes, two columns on wider modals */
+.cz-toppings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.3rem 0.75rem;
+}
+.cz-topping { font-size: 0.9rem; padding: 0.4rem 0.5rem; }
+.cz-check {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 2px solid #bbb;
+    position: relative;
+}
+.cz-topping.selected .cz-check { border-color: var(--primary-color); background: var(--primary-color); }
+.cz-topping.selected .cz-check::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 0px;
+    width: 5px;
+    height: 10px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+@media (max-width: 460px) {
+    .cz-toppings-grid { grid-template-columns: 1fr; }
+}
+.cz-row { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+.cz-field { flex: 1 1 auto; }
+.cz-field-qty { flex: 0 0 auto; }
+.cz-field label,
+.customizer-body > .cz-group > label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-bottom: 0.35rem;
+}
+.cz-optional { color: var(--text-muted); font-weight: 400; }
+.cz-field input,
+.customizer-body input[type="text"] {
+    width: 100%;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid #ddd;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.95rem;
+}
+.cz-field input:focus,
+.customizer-body input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(198,40,40,0.12);
+}
+.cz-qty { display: flex; align-items: center; gap: 0.25rem; }
+.cz-qty-btn {
+    width: 38px;
+    height: 38px;
+    border: 1px solid #ddd;
+    background: var(--white);
+    border-radius: var(--radius-sm);
+    font-size: 1.15rem;
+    cursor: pointer;
+    line-height: 1;
+    color: var(--secondary-color);
+}
+.cz-qty-btn:hover { background: #f2f2f2; }
+.cz-qty span { min-width: 2ch; text-align: center; font-weight: 600; }
+.cz-note-warn { font-size: 0.78rem; color: var(--text-muted); margin: -0.15rem 0 0.4rem; }
+.customizer-add {
+    width: calc(100% - 3.5rem);
+    margin: 0.5rem 1.75rem 1.5rem;
+}
+
 @media (max-width: 600px) {
     .cart-panel { width: 100%; max-width: 100vw; }
+    .customizer-modal { max-height: 100vh; border-radius: 0; }
+    .customizer-overlay { padding: 0; align-items: stretch; }
+    .customizer-add { width: calc(100% - 2.5rem); margin: 0.5rem 1.25rem 1.25rem; }
+    .customizer-body { padding: 1rem 1.25rem; }
+    .customizer-header { padding: 1.25rem 1.25rem 0.85rem; }
 }
 
 /* Shift4 card field container (inside the checkout modal) */

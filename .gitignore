@@ -14,6 +14,12 @@ Thumbs.db
 .env
 .env.*
 *.secret
+# Shift4 key screenshots dropped in the repo root (contain the sk_test secret)
+shift4test keys.png
+*shift4*keys*.png
 
 # Node (only if you add tooling later)
 node_modules/
+
+# Wrangler local dev cache (from `wrangler pages dev`)
+.wrangler/
