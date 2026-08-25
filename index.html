@@ -669,13 +669,13 @@
                 <div class="checkout-total-line">Total due: <strong id="co-total">$0.00</strong></div>
                 <div class="checkout-error" id="checkout-error" hidden></div>
                 <button type="submit" class="btn btn-primary btn-large" id="co-pay-btn">Pay Now</button>
-                <p class="checkout-secure">🔒 Secure payment processed by Shift4</p>
+                <p class="checkout-secure">🔒 Secure payment processed by Stripe</p>
             </form>
         </div>
     </div>
 
     <script src="js/scripts.js"></script>
-    <!-- Checkout config (Shift4 public key + endpoint). Shift4 checkout.js is loaded on demand by cart.js. -->
+    <!-- Checkout config (Stripe publishable key + endpoint). Stripe.js is loaded on demand by cart.js. -->
     <script src="js/config.js"></script>
     <script src="js/cart.js"></script>
 </body>

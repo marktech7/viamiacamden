@@ -1,4 +1,4 @@
-const CACHE_NAME = 'via-mia-v2';
+const CACHE_NAME = 'via-mia-v3';
 const ASSETS = [
   '/',
   '/index.html',
@@ -35,7 +35,7 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   // Only serve same-origin GET requests from cache. Let checkout POSTs and
-  // cross-origin requests (Shift4 JS, the charge endpoint) go straight to network.
+  // cross-origin requests (Stripe JS, the charge endpoint) go straight to network.
   if (event.request.method !== 'GET' ||
       new URL(event.request.url).origin !== self.location.origin) {
     return;

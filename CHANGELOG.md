@@ -2,6 +2,16 @@
 
 ---
 
+## [2026-08-24] — Migrated Checkout from Shift4 to Stripe (PaymentIntents, test mode)
+- Replaced the Shift4 tokenize-then-charge flow with **Stripe PaymentIntents**: client sends the cart/customer to `/api/checkout` (no card data), the Function recomputes the total and creates a PaymentIntent, then the browser confirms the card payment directly with Stripe via `stripe.confirmCardPayment()` using a Stripe Elements card field mounted at the existing `#card-element`
+- `functions/api/checkout.js`: swapped `api.shift4.com/charges` (Basic auth) for `api.stripe.com/v1/payment_intents` (Bearer auth); env var renamed `SHIFT4_SECRET_KEY` → `STRIPE_SECRET_KEY`; response now returns `clientSecret` instead of a finished `chargeId`; removed the `onRequest` fallback, which had a bug returning an empty body for POST requests (was masked behind Cloudflare's routing to `onRequestPost`, but a landmine)
+- `js/cart.js`: `chargeOnServer` → `createPaymentIntent`, now defensively parses the response (`r.text()` + guarded `JSON.parse`, `r.ok` check) before trusting it — fixes a `"Failed to execute 'json' on 'Response': Unexpected end of JSON input"` crash that could occur on any empty/non-JSON response and was previously masked as a generic "Payment failed" error
+- `js/config.js`: `shift4PublicKey` → `stripePublishableKey` (placeholder `pk_test_...`, needs a real Stripe test key)
+- `sw.js`: bumped `CACHE_NAME` to `via-mia-v3` so returning visitors don't get served stale precached Shift4-era `config.js`/`cart.js`
+- Same server-authoritative total recompute and itemized-order-in-metadata behavior preserved for the kitchen
+
+---
+
 ## [2026-06-18] — Shift4 Flow Corrected to Match the Account (tokenize-then-charge)
 - Probed the account's test secret key: it authenticates against the **classic** `api.shift4.com` (`pk_`/`sk_` keys). `/charges`, `/tokens`, `/customers`, `/plans` exist; `/checkout/sessions` and `/checkout/request` return 404 — so the signed-checkout-request and checkout-session flows do NOT apply to this account
 - Switched to the supported model: client uses **Shift4.js** to show a secure card field and `createToken(card)` → `token.id`; the Pages Function recomputes the total and creates the charge via `POST api.shift4.com/charges` with the token + secret key

@@ -1425,7 +1425,7 @@ footer {
     .customizer-header { padding: 1.25rem 1.25rem 0.85rem; }
 }
 
-/* Shift4 card field container (inside the checkout modal) */
+/* Stripe card field container (inside the checkout modal) */
 .card-element {
     padding: 0.65rem 0.75rem;
     border: 1px solid #ddd;
@@ -1433,7 +1433,6 @@ footer {
     background: var(--white);
     min-height: 44px;
 }
-.card-element.shift4-focused,
 .card-element:focus-within {
     border-color: var(--primary-color);
     box-shadow: 0 0 0 3px rgba(198,40,40,0.12);

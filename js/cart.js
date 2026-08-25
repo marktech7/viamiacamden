@@ -1,8 +1,9 @@
-/* Via Mia — cart + Shift4 checkout
+/* Via Mia — cart + Stripe checkout
  * - Auto-wires every .menu-card with Add-to-cart controls by parsing its .price
  * - Cart state persisted in localStorage
- * - Checkout opens Shift4 hosted card form, tokenizes client-side, then POSTs
- *   the token + cart to the Cloudflare Worker which recomputes the total and charges.
+ * - Checkout sends the cart to the Cloudflare Function, which recomputes the
+ *   total and creates a Stripe PaymentIntent, then confirms the card payment
+ *   client-side via Stripe Elements.
  */
 (function () {
   'use strict';
@@ -127,9 +128,9 @@
 
   // Cards inside these containers are pizzas → they open the customizer.
   var PIZZA_SECTION_IDS = ['meat-pizzas', 'chicken-pizzas', 'veggie-pizzas'];
-  // Shift4.js — collects card data in a secure iframe and tokenizes it.
+  // Stripe.js — collects card data in a secure iframe (Elements).
   // The pk_ key selects test/live mode.
-  var SHIFT4_JS = 'https://js.dev.shift4.com/shift4.js';
+  var STRIPE_JS = 'https://js.stripe.com/v3/';
 
   // ── Cart state ────────────────────────────────────────────────────────
   // Each line: { id, name, size, price, qty }
@@ -570,33 +571,34 @@
   }
 
   // ── Checkout ──────────────────────────────────────────────────────────
-  var shift4Loaded = null;
-  function loadShift4() {
-    if (shift4Loaded) return shift4Loaded;
-    shift4Loaded = new Promise(function (resolve, reject) {
-      if (window.Shift4) return resolve(window.Shift4);
+  var stripeLoaded = null;
+  function loadStripe() {
+    if (stripeLoaded) return stripeLoaded;
+    stripeLoaded = new Promise(function (resolve, reject) {
+      if (window.Stripe) return resolve(window.Stripe);
       var s = document.createElement('script');
-      s.src = SHIFT4_JS;
+      s.src = STRIPE_JS;
       s.onload = function () {
-        if (window.Shift4) resolve(window.Shift4);
-        else reject(new Error('Shift4.js did not load'));
+        if (window.Stripe) resolve(window.Stripe);
+        else reject(new Error('Stripe.js did not load'));
       };
-      s.onerror = function () { reject(new Error('Failed to load Shift4')); };
+      s.onerror = function () { reject(new Error('Failed to load Stripe')); };
       document.head.appendChild(s);
     });
-    return shift4Loaded;
+    return stripeLoaded;
   }
 
-  // Lazily create the Shift4 instance and mount the card component once.
-  var shift4Instance = null, cardComponent = null;
+  // Lazily create the Stripe instance and mount the card element once.
+  var stripeInstance = null, stripeElements = null, cardElement = null;
   function ensureCardMounted() {
-    return loadShift4().then(function (Shift4) {
-      if (!shift4Instance) shift4Instance = Shift4(CFG.shift4PublicKey);
-      if (!cardComponent) {
-        cardComponent = shift4Instance.createComponent('card');
-        cardComponent.mount('#card-element');
+    return loadStripe().then(function (Stripe) {
+      if (!stripeInstance) stripeInstance = Stripe(CFG.stripePublishableKey);
+      if (!stripeElements) stripeElements = stripeInstance.elements();
+      if (!cardElement) {
+        cardElement = stripeElements.create('card');
+        cardElement.mount('#card-element');
       }
-      return shift4Instance;
+      return stripeInstance;
     });
   }
 
@@ -609,8 +611,8 @@
     var t = totals();
     setText('co-total', money(t.total));
     toggle('co-address-field', orderType() !== 'delivery');
-    // Mount the secure Shift4 card field (no-op if already mounted / key missing).
-    if (CFG.shift4PublicKey && CFG.shift4PublicKey.indexOf('REPLACE') === -1) {
+    // Mount the Stripe Elements card field (no-op if already mounted / key missing).
+    if (CFG.stripePublishableKey && CFG.stripePublishableKey.indexOf('REPLACE') === -1) {
       ensureCardMounted().catch(function () {
         checkoutError('Could not load the secure card form. Check your connection.');
       });
@@ -643,33 +645,43 @@
     var address = val('co-address');
     if (!name || !phone || !email) { checkoutError('Please fill in name, phone and email.'); return; }
     if (orderType() === 'delivery' && !address) { checkoutError('Please enter a delivery address.'); return; }
-    if (!CFG.shift4PublicKey || CFG.shift4PublicKey.indexOf('REPLACE') !== -1) {
-      checkoutError('Payment is not configured yet (missing Shift4 public key).'); return;
+    if (!CFG.stripePublishableKey || CFG.stripePublishableKey.indexOf('REPLACE') !== -1) {
+      checkoutError('Payment is not configured yet (missing Stripe publishable key).'); return;
     }
 
     var payBtn = document.getElementById('co-pay-btn');
     payBtn.disabled = true; payBtn.textContent = 'Processing…';
     var customer = { name: name, phone: phone, email: email, address: address };
 
-    // 1) Tokenize the card in Shift4's secure iframe (card data never touches us).
-    // 2) Send the token + cart to our Function, which recomputes the total and charges.
-    ensureCardMounted()
-      .then(function (shift4) { return shift4.createToken(cardComponent); })
-      .then(function (token) { return chargeOnServer(token.id, customer); })
-      .then(function (data) { onPaymentSuccess(data); })
+    // 1) Ask our Function to recompute the total and create a Stripe PaymentIntent.
+    // 2) Confirm the card payment directly with Stripe (card data never touches us).
+    createPaymentIntent(customer)
+      .then(function (clientSecret) {
+        return ensureCardMounted().then(function (stripe) {
+          return stripe.confirmCardPayment(clientSecret, {
+            payment_method: {
+              card: cardElement,
+              billing_details: { name: name, email: email, phone: phone }
+            }
+          });
+        });
+      })
+      .then(function (result) {
+        if (result.error) throw result.error;
+        onPaymentSuccess(result.paymentIntent);
+      })
       .catch(function (err) {
-        checkoutError(shift4Message(err));
+        checkoutError(stripeMessage(err));
         resetPayButton();
       });
   }
 
-  // Send the token + cart to our Pages Function; it recomputes the total and charges.
-  function chargeOnServer(token, customer) {
+  // Ask our Pages Function to recompute the total and create a PaymentIntent.
+  function createPaymentIntent(customer) {
     return fetch(CFG.checkoutEndpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        token: token,
         orderType: orderType(),
         items: cart.map(function (l) {
           return {
@@ -682,17 +694,21 @@
         customer: customer
       })
     }).then(function (r) {
-      return r.json().then(function (data) {
-        if (!r.ok || !data.success) throw new Error(data.error || 'Charge declined.');
-        return data;
+      return r.text().then(function (text) {
+        var data;
+        try { data = text ? JSON.parse(text) : {}; } catch (e) { data = {}; }
+        if (!r.ok || !data.clientSecret) {
+          throw new Error(data.error || 'Could not start payment (server error).');
+        }
+        return data.clientSecret;
       });
     });
   }
 
-  // Shift4.js rejects createToken with an object that has .message or .error.message.
-  function shift4Message(err) {
+  // Stripe's confirmCardPayment rejects with { type, code, message }; our own
+  // createPaymentIntent rejects with a plain Error — both have .message.
+  function stripeMessage(err) {
     if (!err) return 'Payment failed. Please try again.';
-    if (err.error && err.error.message) return err.error.message;
     if (err.message) return err.message;
     return 'Payment failed. Please check your card details.';
   }
@@ -700,7 +716,7 @@
   function onPaymentSuccess(data) {
     cart = []; saveCart(); renderCart();
     closeCheckout(); closeCart();
-    var ref = data && data.chargeId ? '\n\nOrder reference: ' + data.chargeId : '';
+    var ref = data && data.id ? '\n\nOrder reference: ' + data.id : '';
     alert('Thank you! Your order has been placed and payment received. We will call you when it is ready.' + ref);
   }
 

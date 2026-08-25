@@ -1,34 +1,36 @@
-/* Via Mia — Shift4 charge (Cloudflare Pages Function)
+/* Via Mia — Stripe PaymentIntents (Cloudflare Pages Function)
  *
  * Lives at POST /api/checkout on your own domain (no separate deploy, no CORS).
  *
- * Your Shift4 account (api.shift4.com, pk_/sk_ keys) uses the classic
- * tokenize-then-charge model — there is no checkout-session/checkout-request
- * endpoint. So the flow is:
+ * Stripe's recommended flow for an inline (non-redirect) card field is
+ * PaymentIntents:
  *
- *   Browser: Shift4.js collects the card -> createToken(card) -> token id
- *   Here:    recompute the total (never trust the client), then
- *            POST https://api.shift4.com/charges  with card=<token>, amount, currency
+ *   Browser: user fills cart + info, clicks Pay
+ *   Here:    recompute the total (never trust the client), create a
+ *            PaymentIntent with Stripe, return its client_secret
+ *   Browser: Stripe.js mounts a Card Element, then
+ *            stripe.confirmCardPayment(clientSecret, { payment_method: ... })
+ *            confirms the charge directly against Stripe (card data never
+ *            touches this Function)
  *
  * Required secret (Cloudflare Pages -> Settings -> Environment variables, ENCRYPTED):
- *   SHIFT4_SECRET_KEY = sk_test_xxxx   (live: sk_live_...)
+ *   STRIPE_SECRET_KEY = sk_test_xxxx   (live: sk_live_...)
  * Optional: TAX_RATE (default 0.09375), DELIVERY_FEE (default 5)
  */
 
-const SHIFT4_API = 'https://api.shift4.com/charges';
+const STRIPE_API = 'https://api.stripe.com/v1/payment_intents';
 
 export async function onRequestPost({ request, env }) {
   let body;
   try { body = await request.json(); }
   catch { return json({ error: 'Invalid JSON' }, 400); }
 
-  const { token, items, orderType, customer } = body || {};
-  if (!token) return json({ error: 'Missing card token' }, 400);
+  const { items, orderType, customer } = body || {};
   if (!Array.isArray(items) || items.length === 0) {
     return json({ error: 'Cart is empty' }, 400);
   }
-  if (!env.SHIFT4_SECRET_KEY) {
-    return json({ error: 'Server not configured (missing SHIFT4_SECRET_KEY)' }, 500);
+  if (!env.STRIPE_SECRET_KEY) {
+    return json({ error: 'Server not configured (missing STRIPE_SECRET_KEY)' }, 500);
   }
 
   // ── Recompute the total from the submitted lines (server-authoritative) ──
@@ -52,15 +54,14 @@ export async function onRequestPost({ request, env }) {
   const taxCents = Math.round((subtotalCents + deliveryFeeCents) * taxRate);
   const totalCents = subtotalCents + deliveryFeeCents + taxCents;
 
-  // ── Create the charge ────────────────────────────────────────────────────
-  // Auth: secret key as Basic-auth username, blank password.
-  const auth = 'Basic ' + btoa(env.SHIFT4_SECRET_KEY + ':');
+  // ── Create the PaymentIntent ─────────────────────────────────────────────
+  const auth = 'Bearer ' + env.STRIPE_SECRET_KEY;
   const form = new URLSearchParams();
   form.set('amount', String(totalCents));
-  form.set('currency', 'USD');
-  form.set('card', token);
+  form.set('currency', 'usd');
+  form.set('payment_method_types[]', 'card');
 
-  // Description shows at a glance in the Shift4 dashboard charge list, e.g.
+  // Description shows at a glance in the Stripe dashboard payment list, e.g.
   //   "Via Mia pickup — Jane Doe (408-555-1212)"
   var who = '';
   if (customer && customer.name) who = ' — ' + customer.name;
@@ -79,7 +80,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   // Itemized order (with pizza crust/sauce/who-for/notes) into metadata so the
-  // kitchen can read the full order off the Shift4 dashboard charge.
+  // kitchen can read the full order off the Stripe dashboard payment.
   const orderLines = items.map((l) => {
     let s = `${l.qty}x ${l.name}`;
     if (l.size && l.size !== 'Regular') s += ` (${l.size})`;
@@ -90,12 +91,12 @@ export async function onRequestPost({ request, env }) {
     if (l.notes) s += ` — note: ${l.notes}`;
     return s;
   });
-  // Shift4 metadata values are capped ~500 chars; keep it safe.
+  // Stripe metadata values are capped ~500 chars; keep it safe.
   form.set('metadata[order]', orderLines.join(' | ').slice(0, 490));
 
   let res, data;
   try {
-    res = await fetch(SHIFT4_API, {
+    res = await fetch(STRIPE_API, {
       method: 'POST',
       headers: {
         'Authorization': auth,
@@ -109,16 +110,11 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (!res.ok || (data && data.error)) {
-    const msg = (data && data.error && data.error.message) || 'Charge declined';
+    const msg = (data && data.error && data.error.message) || 'Could not start payment';
     return json({ error: msg }, 402);
   }
 
-  return json({ success: true, chargeId: data.id, amount: totalCents });
-}
-
-export async function onRequest({ request }) {
-  if (request.method === 'POST') return; // handled by onRequestPost
-  return json({ error: 'Method not allowed' }, 405);
+  return json({ success: true, clientSecret: data.client_secret, amount: totalCents });
 }
 
 function json(obj, status = 200) {
