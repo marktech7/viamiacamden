@@ -11,6 +11,21 @@
   var CFG = window.VIA_MIA_CONFIG || {};
   var STORAGE_KEY = 'viamia-cart-v1';
 
+  // EMERGENCY FALLBACK - 2026-09-14: while togoFallbackActive is true,
+  // hide the whole on-site cart flow (add-to-cart buttons, the cart icon,
+  // and the hours-restriction banners) instead of just redirecting the
+  // 'Order Online'/checkout buttons - letting customers build a cart that
+  // dead-ends at ToGo just makes them redo the order there anyway. Setting
+  // togoFallbackActive back to false removes this style block and restores
+  // the normal cart UI with zero other changes needed. Injected immediately
+  // (not waiting for DOMContentLoaded) so nothing flashes visible first.
+  if (CFG.togoFallbackActive) {
+    var togoStyle = document.createElement('style');
+    togoStyle.textContent = '.btn-add-cart, #cart-toggle, #cart-toggle-mobile, ' +
+      '#store-offline-banner, #store-hours-banner { display: none !important; }';
+    document.head.appendChild(togoStyle);
+  }
+
   // ── Pizza customizer options (mirror the ToGo ordering flow) ──────────
   // Crust, sauce and toppings — plus their upcharges — all change with the
   // pizza SIZE, exactly as shown on the ToGo medium/large/extra-large/party
@@ -135,6 +150,9 @@
   // ── Cart state ────────────────────────────────────────────────────────
   // Each line: { id, name, size, price, qty }
   var cart = loadCart();
+  var storeOnline = true; // assume online until the first check completes - avoids a flash of "offline" on a slow connection
+  var storeOpenNow = true; // ONLINE-ORDERING hours gate (see ../functions/_lib/hours.js), NOT the store's actual open hours - separate from storeOnline (internet/bridge up)
+  var storeDisabled = false; // manual kill-switch (hours.js MANUAL_DISABLE) - when true, scheduling is ALSO blocked server-side, so don't even offer it
 
   function loadCart() {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
@@ -189,8 +207,28 @@
     var el = document.querySelector('input[name="order-type"]:checked');
     return el ? el.value : 'pickup';
   }
+  // 'card' (pay now via Stripe) or 'later' (pay at counter / on delivery -
+  // order still gets placed and reaches the POS, but with no payment taken;
+  // it shows as an open/unpaid balance until staff or the driver settles it).
+  function payType() {
+    var el = document.querySelector('input[name="pay-type"]:checked');
+    return el ? el.value : 'card';
+  }
+  // 'asap' (default) or 'scheduled' (customer picked a future pickup/delivery
+  // time - see the co-schedule-fields block and populateScheduleDates/Times
+  // below). checkout.js re-validates any scheduled time server-side.
+  function whenType() {
+    var el = document.querySelector('input[name="when-type"]:checked');
+    return el ? el.value : 'asap';
+  }
   function subtotal() {
     return cart.reduce(function (s, l) { return s + l.price * l.qty; }, 0);
+  }
+  // Delivery-only minimum (food subtotal, before tax/delivery fee) - pickup
+  // has none. This is a UX convenience; checkout.js enforces the real limit
+  // server-side regardless of what this returns.
+  function belowDeliveryMinimum() {
+    return orderType() === 'delivery' && subtotal() < (CFG.deliveryMinimum || 0);
   }
   function totals() {
     var sub = subtotal();
@@ -212,6 +250,46 @@
       var label = seg.slice(0, m.index).replace(/[-–:]/g, '').trim(); // text before the $
       return { label: label, price: price };
     }).filter(Boolean);
+  }
+
+  // Salad dressing / canned-soda flavor choices. Folded into the same
+  // `toppings` list a pizza's toppings use when the item is added, so they
+  // print on the kitchen ticket ("+ Dressing: Ranch" / "+ Flavor: Sprite")
+  // with zero bridge or back-end changes - toppings already flow all the
+  // way through checkout to the printed ticket.
+  var DRESSING_OPTIONS = ['Ranch', 'Italian', 'Caesar', 'Balsamic Vinaigrette', 'Blue Cheese'];
+  var SODA_FLAVOR_OPTIONS = ['Classic Coke', 'Diet Coke', 'Coke Zero', 'Sprite', 'Fanta Orange'];
+
+  // Meal combo deals ("Meal 1"-"Meal 6") are priced as a "1 topping" pizza
+  // (or two, for Meal 2/4) - a single <select> per pizza, not the full
+  // multi-pick pizza customizer, is what actually enforces "exactly one
+  // topping" at the UI level (owner request 2026-09-13: a combo customer
+  // must not be able to pick more toppings than the deal is priced for).
+  // Same 28-name list the real pizza customizer offers (see toppingsFor
+  // above), so a combo pizza's topping choices always match what a
+  // build-your-own pizza offers.
+  var MEAL_TOPPING_OPTIONS = [
+    'Cheese', 'Chopped Garlic', 'Zucchini', 'Pineapple', 'Mild Peppers', 'Black Olives',
+    'Red Onions', 'Spinach', 'Green Peppers', 'Broccoli', 'Mushrooms',
+    'Roma Tomatoes', 'Ground Beef', 'Salami', 'Linguica', 'Sausage',
+    'Pepperoni', 'Ham', 'Jalapeno Peppers', 'Bacon', 'Extra Cheese',
+    'Pesto', 'Sundried Tomato', 'Grilled Chicken', 'Marinated Artichoke Hearts',
+    'Steak', 'Feta Cheese', 'Anchovies'
+  ];
+  // Matches the site's boneless wing flavors (Wings & Sides section) - the
+  // format Meal 5/6's "10 wings" most closely resembles.
+  var MEAL_WING_OPTIONS = ['Buffalo', 'BBQ', 'Teriyaki', 'Mango Habanero'];
+  function buildChoiceSelect(options, defaultValue) {
+    var sel = document.createElement('select');
+    sel.className = 'card-size-select';
+    options.forEach(function (label) {
+      var opt = document.createElement('option');
+      opt.value = label;
+      opt.textContent = label;
+      if (label === defaultValue) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    return sel;
   }
 
   // Is this card a pizza (lives in one of the pizza sections)?
@@ -287,8 +365,50 @@
         return;
       }
 
+      // Meal combos ("Meal 1"-"Meal 6"): 1-2 pizza-topping selects (exactly
+      // one topping each - a single <select> is what actually enforces
+      // "exactly one topping" at the UI level, per owner request
+      // 2026-09-13), an optional wing-flavor select (Meal 5/6 only, via
+      // data-wings), and a soda-flavor select. Every choice folds into
+      // `toppings` with a clear label - same mechanism as the
+      // dressing/soda dropdowns above, so it needs no bridge/back-end
+      // changes and prints on the kitchen ticket the same way.
+      if (card.dataset.choice === 'meal') {
+        var pizzaCount = parseInt(card.dataset.pizzas, 10) || 1;
+        var hasWings = card.dataset.wings === 'true';
+        var toppingSelects = [];
+        for (var p = 0; p < pizzaCount; p++) {
+          var tSel = buildChoiceSelect(MEAL_TOPPING_OPTIONS, 'Pepperoni');
+          toppingSelects.push(tSel);
+          controls.appendChild(tSel);
+        }
+        var wingSelect = hasWings ? buildChoiceSelect(MEAL_WING_OPTIONS, MEAL_WING_OPTIONS[0]) : null;
+        if (wingSelect) controls.appendChild(wingSelect);
+        var mealSodaSelect = buildChoiceSelect(SODA_FLAVOR_OPTIONS, SODA_FLAVOR_OPTIONS[0]);
+        controls.appendChild(mealSodaSelect);
+
+        var mealBtn = document.createElement('button');
+        mealBtn.type = 'button';
+        mealBtn.className = 'btn btn-add-cart';
+        mealBtn.textContent = 'Add to cart';
+        mealBtn.addEventListener('click', function () {
+          var mealToppings = [];
+          toppingSelects.forEach(function (sel, i) {
+            var label = pizzaCount > 1 ? ('Pizza ' + (i + 1) + ' Topping') : 'Pizza Topping';
+            mealToppings.push(label + ': ' + sel.value);
+          });
+          if (wingSelect) mealToppings.push('Wings: ' + wingSelect.value);
+          mealToppings.push('Soda: ' + mealSodaSelect.value);
+          addLine({ name: name, size: 'Regular', price: opts[0].price, qty: 1, toppings: mealToppings });
+        });
+        controls.appendChild(mealBtn);
+        content.appendChild(controls);
+        return;
+      }
+
       // Non-pizza items: inline size picker + straight Add to cart.
       var select = null;
+
       if (opts.length > 1) {
         select = document.createElement('select');
         select.className = 'card-size-select';
@@ -301,6 +421,23 @@
         controls.appendChild(select);
       }
 
+      // Salads get a "Choice of Dressing" dropdown; canned soda gets a
+      // flavor dropdown. Caesar-named salads default to Caesar dressing
+      // (matching their menu description) - every other salad defaults to
+      // Ranch, the most common pick. Either can still be changed before
+      // adding to cart.
+      var choiceSelect = null;
+      var choiceLabel = null;
+      if (card.dataset.choice === 'dressing') {
+        choiceLabel = 'Dressing';
+        choiceSelect = buildChoiceSelect(DRESSING_OPTIONS, /Caesar/i.test(name) ? 'Caesar' : 'Ranch');
+        controls.appendChild(choiceSelect);
+      } else if (card.dataset.choice === 'soda') {
+        choiceLabel = 'Flavor';
+        choiceSelect = buildChoiceSelect(SODA_FLAVOR_OPTIONS, SODA_FLAVOR_OPTIONS[0]);
+        controls.appendChild(choiceSelect);
+      }
+
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn btn-add-cart';
@@ -308,7 +445,12 @@
       btn.addEventListener('click', function () {
         var idx = select ? parseInt(select.value, 10) : 0;
         var o = opts[idx];
-        addToCart(name, o.label || 'Regular', o.price);
+        if (choiceSelect) {
+          addLine({ name: name, size: o.label || 'Regular', price: o.price, qty: 1,
+                     toppings: [choiceLabel + ': ' + choiceSelect.value] });
+        } else {
+          addToCart(name, o.label || 'Regular', o.price);
+        }
       });
       controls.appendChild(btn);
       content.appendChild(controls);
@@ -327,7 +469,14 @@
     if (!itemsEl) return;
 
     if (!cart.length) {
-      itemsEl.innerHTML = '<p class="cart-empty">Your cart is empty. Add items from the menu.</p>';
+      itemsEl.innerHTML = '<p class="cart-empty">Your cart is empty.</p>' +
+        '<button type="button" id="cart-browse-btn" class="btn btn-primary btn-large cart-browse-btn">Browse the menu</button>';
+      var browseBtn = document.getElementById('cart-browse-btn');
+      if (browseBtn) browseBtn.addEventListener('click', function () {
+        closeCart();
+        var menu = document.getElementById('menu');
+        if (menu) menu.scrollIntoView({ behavior: 'smooth' });
+      });
       if (summaryEl) summaryEl.hidden = true;
       return;
     }
@@ -370,9 +519,24 @@
     var t = totals();
     setText('cart-subtotal', money(t.sub));
     setText('cart-delivery', money(t.delivery));
+    setText('cart-tax-rate', Math.round((CFG.taxRate || 0) * 10000) / 100);
     setText('cart-tax', money(t.tax));
     setText('cart-total', money(t.total));
     toggle('cart-delivery-row', t.delivery === 0);
+
+    var minWarnEl = document.getElementById('cart-delivery-min-warning');
+    var belowMin = belowDeliveryMinimum();
+    if (minWarnEl) {
+      minWarnEl.hidden = !belowMin;
+      if (belowMin) {
+        var remaining = (CFG.deliveryMinimum || 0) - t.sub;
+        minWarnEl.textContent = 'Add ' + money(remaining) + ' more to meet the ' +
+          money(CFG.deliveryMinimum || 0) + ' delivery minimum, or switch to pickup.';
+      }
+    }
+    var checkoutBtn = document.getElementById('cart-checkout-btn');
+    if (checkoutBtn) checkoutBtn.disabled = belowMin;
+
     if (summaryEl) summaryEl.hidden = false;
   }
 
@@ -602,11 +766,44 @@
     });
   }
 
-  function openCheckout() {
+  async function openCheckout() {
     if (!cart.length) return;
+    if (!storeOnline) {
+      alert("Sorry, we're unable to take online orders right now. Please call the store at (408) 264-6222 to place your order.");
+      return;
+    }
+    if (storeDisabled) {
+      alert("Online ordering is not available right now. Please call the store at (408) 264-6222.");
+      return;
+    }
+    // Closed right now only blocks an ASAP order - a customer can still
+    // schedule ahead for whenever we reopen (checkout.js enforces this same
+    // split server-side). Ask first, in plain language, instead of a scary
+    // banner or silently switching modes on them.
+    var asapRadio = document.getElementById('co-when-asap');
+    var schedRadio = document.getElementById('co-when-scheduled');
+    if (!storeOpenNow) {
+      var wantsSchedule = await showConfirm("Online ordering isn't available right now. Schedule this order for later instead?");
+      if (!wantsSchedule) { return; }
+      if (asapRadio) asapRadio.disabled = true;
+      if (schedRadio) { schedRadio.checked = true; schedRadio.disabled = false; }
+      toggle('co-schedule-fields', false);
+    } else {
+      // Always reopen defaulted to ASAP - a "schedule for later" choice from a
+      // previous cart session shouldn't silently carry over.
+      if (asapRadio) { asapRadio.disabled = false; asapRadio.checked = true; }
+      if (schedRadio) schedRadio.disabled = false;
+      toggle('co-schedule-fields', true);
+    }
+    populateScheduleDates();
     show('checkout-overlay');
     document.body.style.overflow = 'hidden';
     checkoutError('');
+    // Always reopen defaulted to "pay now" - a "pay later" choice from a
+    // previous cart session shouldn't silently carry over.
+    var cardRadio = document.querySelector('input[name="pay-type"][value="card"]');
+    if (cardRadio) cardRadio.checked = true;
+    updatePayLaterUI();
     resetPayButton();
     var t = totals();
     setText('co-total', money(t.total));
@@ -617,6 +814,19 @@
         checkoutError('Could not load the secure card form. Check your connection.');
       });
     }
+  }
+
+  // "Pay at counter" (pickup) / "Pay upon delivery" (delivery) - relabels the
+  // pay-later option to match order type, and shows/hides the card field and
+  // its note accordingly. Called on checkout open and whenever order type or
+  // payment type changes.
+  function updatePayLaterUI() {
+    setText('co-paytype-later-label', orderType() === 'delivery' ? 'Pay upon delivery' : 'Pay at counter');
+    var isLater = payType() === 'later';
+    toggle('co-card-field', isLater);
+    toggle('co-paylater-note', !isLater);
+    var btn = document.getElementById('co-pay-btn');
+    if (btn && !btn.disabled) btn.textContent = isLater ? 'Place Order' : 'Pay Now';
   }
   // Closing checkout returns you to the cart panel, which keeps its own scroll
   // lock; only release the lock if the cart is closed too.
@@ -629,7 +839,7 @@
 
   function resetPayButton() {
     var b = document.getElementById('co-pay-btn');
-    if (b) { b.disabled = false; b.textContent = 'Pay Now'; }
+    if (b) { b.disabled = false; b.textContent = payType() === 'later' ? 'Place Order' : 'Pay Now'; }
   }
 
   function checkoutError(msg) {
@@ -643,15 +853,50 @@
     checkoutError('');
     var name = val('co-name'), phone = val('co-phone'), email = val('co-email');
     var address = val('co-address');
+    // Required for every order regardless of payment type - for "pay later"
+    // orders this is the only thing standing between a real order and a
+    // prank/no-show one, since no card is charged.
     if (!name || !phone || !email) { checkoutError('Please fill in name, phone and email.'); return; }
     if (orderType() === 'delivery' && !address) { checkoutError('Please enter a delivery address.'); return; }
+    if (belowDeliveryMinimum()) {
+      checkoutError('Minimum order for delivery is ' + money(CFG.deliveryMinimum || 0) + '.'); return;
+    }
+
+
+    if (whenType() === 'scheduled' && !val('co-schedule-time')) {
+      checkoutError('Please pick a valid pickup/delivery time, or switch to As soon as possible.'); return;
+    }
+    var pt = payType();
+    var customer = { name: name, phone: phone, email: email, address: address };
+    var payBtn = document.getElementById('co-pay-btn');
+
+    // Human-readable "Tomorrow (Wed 9/10) at 6:30 PM" for the success screen -
+    // read from the selected <option> labels, not rebuilt from scratch.
+    var scheduledLabel = '';
+    if (whenType() === 'scheduled') {
+      var dSel = document.getElementById('co-schedule-date');
+      var tSel = document.getElementById('co-schedule-time');
+      var dOpt = dSel && dSel.options[dSel.selectedIndex];
+      var tOpt = tSel && tSel.options[tSel.selectedIndex];
+      scheduledLabel = (dOpt ? dOpt.textContent : '') + (tOpt && tOpt.value ? ' at ' + tOpt.textContent : '');
+    }
+
+    if (pt === 'later') {
+      payBtn.disabled = true; payBtn.textContent = 'Placing order…';
+      createUnpaidOrder(customer)
+        .then(function (data) { onPaymentSuccess(data, scheduledLabel); })
+        .catch(function (err) {
+          checkoutError(stripeMessage(err));
+          resetPayButton();
+        });
+      return;
+    }
+
     if (!CFG.stripePublishableKey || CFG.stripePublishableKey.indexOf('REPLACE') !== -1) {
       checkoutError('Payment is not configured yet (missing Stripe publishable key).'); return;
     }
 
-    var payBtn = document.getElementById('co-pay-btn');
     payBtn.disabled = true; payBtn.textContent = 'Processing…';
-    var customer = { name: name, phone: phone, email: email, address: address };
 
     // 1) Ask our Function to recompute the total and create a Stripe PaymentIntent.
     // 2) Confirm the card payment directly with Stripe (card data never touches us).
@@ -668,7 +913,17 @@
       })
       .then(function (result) {
         if (result.error) throw result.error;
-        onPaymentSuccess(result.paymentIntent);
+        var pi = result.paymentIntent;
+        // confirmCardPayment can resolve with no .error while the
+        // PaymentIntent still isn't actually 'succeeded' (e.g. it's stuck at
+        // requires_action/requires_payment_method) - never tell the customer
+        // they were charged unless Stripe's own status says so.
+        if (!pi || pi.status !== 'succeeded') {
+          throw new Error('Payment was not completed (status: ' +
+            (pi && pi.status ? pi.status : 'unknown') +
+            '). Please try again or use a different card.');
+        }
+        onPaymentSuccess(pi, scheduledLabel);
       })
       .catch(function (err) {
         checkoutError(stripeMessage(err));
@@ -676,23 +931,37 @@
       });
   }
 
+  // Cart lines in the shape both /api/checkout and /api/checkout's pay-later
+  // path expect - shared so the two request builders can't drift apart.
+  function cartItemsPayload() {
+    return cart.map(function (l) {
+      return {
+        name: l.name, size: l.size, price: l.price, qty: l.qty,
+        crust: l.crust || '', sauce: l.sauce || '',
+        toppings: l.toppings || [],
+        whoFor: l.whoFor || '', notes: l.notes || ''
+      };
+    });
+  }
+
+  // Empty strings (not omitted) when ASAP, so the server always sees both
+  // fields and treats "" the same as "not scheduled" - see checkout.js.
+  function scheduledPayload() {
+    if (whenType() !== 'scheduled') return { scheduledDate: '', scheduledTime: '' };
+    return { scheduledDate: val('co-schedule-date'), scheduledTime: val('co-schedule-time') };
+  }
   // Ask our Pages Function to recompute the total and create a PaymentIntent.
   function createPaymentIntent(customer) {
     return fetch(CFG.checkoutEndpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+      body: JSON.stringify(Object.assign({
+        paymentMethod: 'card',
         orderType: orderType(),
-        items: cart.map(function (l) {
-          return {
-            name: l.name, size: l.size, price: l.price, qty: l.qty,
-            crust: l.crust || '', sauce: l.sauce || '',
-            toppings: l.toppings || [],
-            whoFor: l.whoFor || '', notes: l.notes || ''
-          };
-        }),
+        items: cartItemsPayload(),
+        orderNotes: val('co-notes'),
         customer: customer
-      })
+      }, scheduledPayload()))
     }).then(function (r) {
       return r.text().then(function (text) {
         var data;
@@ -705,6 +974,32 @@
     });
   }
 
+  // "Pay at counter" / "Pay upon delivery" - no card, no Stripe at all. The
+  // Function still recomputes the total server-side and writes the order
+  // straight to the POS-bridge queue, just flagged unpaid instead of paid.
+  function createUnpaidOrder(customer) {
+    return fetch(CFG.checkoutEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({
+        paymentMethod: 'later',
+        orderType: orderType(),
+        items: cartItemsPayload(),
+        orderNotes: val('co-notes'),
+        customer: customer
+      }, scheduledPayload()))
+    }).then(function (r) {
+      return r.text().then(function (text) {
+        var data;
+        try { data = text ? JSON.parse(text) : {}; } catch (e) { data = {}; }
+        if (!r.ok || !data.success) {
+          throw new Error(data.error || 'Could not place the order (server error).');
+        }
+        return data;
+      });
+    });
+  }
+
   // Stripe's confirmCardPayment rejects with { type, code, message }; our own
   // createPaymentIntent rejects with a plain Error — both have .message.
   function stripeMessage(err) {
@@ -713,11 +1008,39 @@
     return 'Payment failed. Please check your card details.';
   }
 
-  function onPaymentSuccess(data) {
+  function onPaymentSuccess(data, scheduledLabel) {
+    var wasPayLater = payType() === 'later';
+    var deliveryOrder = orderType() === 'delivery';
     cart = []; saveCart(); renderCart();
     closeCheckout(); closeCart();
-    var ref = data && data.id ? '\n\nOrder reference: ' + data.id : '';
-    alert('Thank you! Your order has been placed and payment received. We will call you when it is ready.' + ref);
+    openSuccess(data && data.id, wasPayLater, deliveryOrder, scheduledLabel);
+  }
+
+  // -- Order success modal --------------------------------------------------
+  function openSuccess(ref, unpaid, isDelivery, scheduledLabel) {
+    var refEl = document.getElementById('success-ref');
+    if (ref) {
+      setText('success-ref-id', ref);
+      if (refEl) refEl.hidden = false;
+    } else if (refEl) {
+      refEl.hidden = true;
+    }
+    var msg = unpaid
+      ? ("Thank you! Your order has been placed. Please have payment ready " +
+         (isDelivery ? "for the driver on delivery." : "to pay at the counter.") +
+         " We'll text you when it's ready!")
+      : "Thank you! Your payment was received. We'll text you when it's ready!";
+    if (scheduledLabel) {
+      msg = "Thank you! Your order is scheduled for " + scheduledLabel + ". " +
+            (unpaid ? "Please have payment ready " + (isDelivery ? "for the driver on delivery." : "to pay at the counter.") : "Your payment was received.");
+    }
+    setText('success-message', msg);
+    show('success-overlay');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSuccess() {
+    hide('success-overlay');
+    document.body.style.overflow = '';
   }
 
   // ── Small DOM helpers ─────────────────────────────────────────────────
@@ -726,23 +1049,206 @@
   function show(id) { var e = document.getElementById(id); if (e) e.hidden = false; }
   function hide(id) { var e = document.getElementById(id); if (e) e.hidden = true; }
   function toggle(id, hidden) { var e = document.getElementById(id); if (e) e.hidden = hidden; }
+  // Custom-styled replacement for the browser's plain confirm() - resolves
+  // true (Proceed) or false (Cancel). Falls back to a real confirm() if the
+  // modal markup is somehow missing, so this never silently breaks a flow.
+  function showConfirm(message) {
+    return new Promise(function (resolve) {
+      var overlay = document.getElementById('confirm-overlay');
+      var msgEl = document.getElementById('confirm-message');
+      var proceedBtn = document.getElementById('confirm-proceed-btn');
+      var cancelBtn = document.getElementById('confirm-cancel-btn');
+      if (!overlay || !msgEl || !proceedBtn || !cancelBtn) { resolve(window.confirm(message)); return; }
+      msgEl.textContent = message;
+      overlay.hidden = false;
+      function cleanup(result) {
+        overlay.hidden = true;
+        proceedBtn.removeEventListener('click', onProceed);
+        cancelBtn.removeEventListener('click', onCancel);
+        resolve(result);
+      }
+      function onProceed() { cleanup(true); }
+      function onCancel() { cleanup(false); }
+      proceedBtn.addEventListener('click', onProceed);
+      cancelBtn.addEventListener('click', onCancel);
+    });
+  }
+
+  // The navbar (and anything else pinned to the viewport top - the PWA
+  // install banner, the menu category sidebar) is position: fixed/sticky
+  // and does NOT get pushed down just because a banner exists before it in
+  // the page - fixed/sticky elements ignore normal document flow. This
+  // measures whatever red/amber banner(s) are actually visible right now
+  // and feeds that height into a CSS variable those rules read, so they
+  // shift down instead of being covered. Call this any time banner
+  // visibility changes.
+  function updateBannerOffset() {
+    var total = 0;
+    ['store-offline-banner', 'store-hours-banner'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && !el.hidden) total += el.offsetHeight;
+    });
+    document.documentElement.style.setProperty('--banner-offset', total + 'px');
+  }
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
 
+  // Polls whether the store's bridge has phoned home recently (see
+  // functions/api/store-status.js). Shows/hides the top banner and blocks
+  // opening checkout when offline - checkout.js also refuses the charge
+  // server-side regardless, this is just so customers see it up front
+  // instead of getting all the way to Pay Now first.
+  // -- Schedule-for-later date/time picker --------------------------------
+  // Mirrors index/functions/_lib/hours.js (see js/config.js's scheduleHours
+  // comment) purely to build sensible <select> options in the customer's
+  // browser. checkout.js is the real authority - it re-validates whatever
+  // gets submitted against the server's own copy of these rules regardless
+  // of what this generates, so a stale mirror here can only make the picker
+  // offer a bad time (which the server then rejects), never let one through.
+  function pacificNowParts() {
+    var parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Los_Angeles', hour12: false,
+      year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short'
+    }).formatToParts(new Date());
+    var get = function (t) { return parts.filter(function (p) { return p.type === t; })[0].value; };
+    return {
+      y: parseInt(get('year'), 10), m: parseInt(get('month'), 10), d: parseInt(get('day'), 10),
+      hour: parseInt(get('hour'), 10) % 24, minute: parseInt(get('minute'), 10),
+      weekday: get('weekday')
+    };
+  }
+  function addDaysUTC(y, m, d, days) {
+    var dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0)); // noon UTC - safely mid-day in every US timezone
+    dt.setUTCDate(dt.getUTCDate() + days);
+    return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+  }
+  function weekdayForDate(y, m, d) {
+    var dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+    return new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short' }).format(dt);
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function dateKey(y, m, d) { return y + '-' + pad2(m) + '-' + pad2(d); }
+  function formatTimeLabel(hh, mm) {
+    var ampm = hh >= 12 ? 'PM' : 'AM';
+    var h12 = hh % 12; if (h12 === 0) h12 = 12;
+    return h12 + ':' + pad2(mm) + ' ' + ampm;
+  }
+
+  function populateScheduleDates() {
+    var sel = document.getElementById('co-schedule-date');
+    if (!sel) return;
+    var sh = CFG.scheduleHours || {};
+    var maxDays = sh.maxDaysAhead || 7;
+    var now = pacificNowParts();
+    sel.innerHTML = '';
+    for (var i = 0; i <= maxDays; i++) {
+      var dd = addDaysUTC(now.y, now.m, now.d, i);
+      var wd = weekdayForDate(dd.y, dd.m, dd.d);
+      var label = i === 0 ? 'Today' : (i === 1 ? 'Tomorrow (' + wd + ' ' + dd.m + '/' + dd.d + ')' : wd + ' ' + dd.m + '/' + dd.d);
+      var opt = document.createElement('option');
+      opt.value = dateKey(dd.y, dd.m, dd.d);
+      opt.textContent = label;
+      sel.appendChild(opt);
+    }
+    populateScheduleTimes();
+  }
+
+  function populateScheduleTimes() {
+    var dateSel = document.getElementById('co-schedule-date');
+    var timeSel = document.getElementById('co-schedule-time');
+    if (!dateSel || !timeSel || !dateSel.value) return;
+    var sh = CFG.scheduleHours || {};
+    var parts = dateSel.value.split('-').map(Number);
+    var y = parts[0], m = parts[1], d = parts[2];
+    var close = orderType() === 'delivery'
+      ? (sh.closeDelivery || { hour: 20, minute: 30 })
+      : (sh.closePickup || { hour: 20, minute: 45 });
+    var startMin = (sh.earliestPickupHour || 10) * 60 + (sh.earliestPickupMinute || 50);
+    var endMin = close.hour * 60 + close.minute;
+
+    var now = pacificNowParts();
+    if (y === now.y && m === now.m && d === now.d) {
+      var minLead = orderType() === 'delivery' ? (sh.minLeadDelivery || 40) : (sh.minLeadPickup || 20);
+      var nowMin = Math.ceil((now.hour * 60 + now.minute + minLead) / 15) * 15;
+      if (nowMin > startMin) startMin = nowMin;
+    }
+
+    timeSel.innerHTML = '';
+    for (var t = startMin; t <= endMin; t += 15) {
+      var hh = Math.floor(t / 60), mm = t % 60;
+      var opt = document.createElement('option');
+      opt.value = pad2(hh) + ':' + pad2(mm);
+      opt.textContent = formatTimeLabel(hh, mm);
+      timeSel.appendChild(opt);
+    }
+    if (!timeSel.options.length) {
+      var opt2 = document.createElement('option');
+      opt2.value = '';
+      opt2.textContent = 'No times left that day';
+      timeSel.appendChild(opt2);
+    }
+  }
+  function checkStoreStatus() {
+    fetch('/api/store-status', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        storeOnline = !!(data && data.online);
+        toggle('store-offline-banner', storeOnline);
+
+        storeOpenNow = !(data && data.openNow === false);
+        storeDisabled = !!(data && data.disabled);
+        // No top banner for "closed right now" - a big red notice up front
+        // reads as "this store can't take online orders", which isn't true
+        // (it can, just not for immediate pickup). Being closed is instead
+        // handled as a friendly prompt at checkout time - see openCheckout().
+        // The amber early-pickup note is still shown here since it's
+        // informational, not alarming, and doesn't block anything.
+        var hoursBanner = document.getElementById('store-hours-banner');
+        if (hoursBanner) {
+          // Per owner request (2026-09-13): removed the persistent red
+          // "closed" bar entirely - including the manual maintenance-mode
+          // message it used to show. Being unavailable is still enforced
+          // and explained at checkout time (see openCheckout()); it's just
+          // not a page-wide banner anymore. The amber early-pickup note is
+          // kept since it's informational, not an alarming "closed" message.
+          if (storeOpenNow && data && data.earlyPickupNote) {
+            hoursBanner.textContent = data.earlyPickupNote;
+            hoursBanner.classList.add('hours-note');
+            hoursBanner.hidden = false;
+          } else {
+            hoursBanner.hidden = true;
+          }
+        }
+        updateBannerOffset();
+      })
+      .catch(function () {
+        storeOnline = true;
+        storeOpenNow = true;
+        toggle('store-offline-banner', true);
+        toggle('store-hours-banner', true);
+        updateBannerOffset();
+      });
+  }
   // ── Init ──────────────────────────────────────────────────────────────
   document.addEventListener('DOMContentLoaded', function () {
     wireMenuCards();
     renderCart();
-
+    checkStoreStatus();
+    setInterval(checkStoreStatus, 60000);
     on('cart-toggle', 'click', openCart);
     on('cart-toggle-mobile', 'click', openCart);
 
     // "Order Online" buttons now open the on-site cart instead of ToGo.
     document.querySelectorAll('.js-order-online').forEach(function (btn) {
-      btn.addEventListener('click', function () {
+      btn.addEventListener('click', function (e) {
+        if (CFG.togoFallbackActive && CFG.togoOrderUrl) {
+          e.preventDefault();
+          window.open(CFG.togoOrderUrl, '_blank', 'noopener');
+          return;
+        }
         // If it lives in the mobile menu, close that first so it isn't
         // left open behind the cart panel.
         var mm = document.querySelector('.mobile-menu');
@@ -758,9 +1264,20 @@
     });
     on('cart-close', 'click', closeCart);
     on('cart-overlay', 'click', closeCart);
-    on('cart-checkout-btn', 'click', openCheckout);
+    on('cart-checkout-btn', 'click', function () {
+      if (CFG.togoFallbackActive && CFG.togoOrderUrl) {
+        window.open(CFG.togoOrderUrl, '_blank', 'noopener');
+        return;
+      }
+      openCheckout();
+    });
     on('checkout-close', 'click', closeCheckout);
     on('checkout-overlay', 'click', function (e) { if (e.target.id === 'checkout-overlay') closeCheckout(); });
+
+    // Order success modal
+    on('success-close', 'click', closeSuccess);
+    on('success-done-btn', 'click', closeSuccess);
+    on('success-overlay', 'click', function (e) { if (e.target.id === 'success-overlay') closeSuccess(); });
 
     // Pizza customizer
     on('customizer-close', 'click', closeCustomizer);
@@ -773,18 +1290,46 @@
       r.addEventListener('change', function () {
         renderCart();
         toggle('co-address-field', orderType() !== 'delivery');
+        updatePayLaterUI();
+        // Delivery and pickup close at different times (see
+        // js/config.js scheduleHours) - refresh the picker so switching
+        // order type doesn't leave a now-invalid time selected.
+        populateScheduleTimes();
       });
     });
 
+    document.querySelectorAll('input[name="pay-type"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        checkoutError('');
+        updatePayLaterUI();
+        // Only bother loading Stripe once the customer actually picks "pay now".
+        if (payType() === 'card' && CFG.stripePublishableKey && CFG.stripePublishableKey.indexOf('REPLACE') === -1) {
+          ensureCardMounted().catch(function () {
+            checkoutError('Could not load the secure card form. Check your connection.');
+          });
+        }
+      });
+    });
+
+
+    document.querySelectorAll('input[name="when-type"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        checkoutError('');
+        toggle('co-schedule-fields', whenType() !== 'scheduled');
+      });
+    });
+    on('co-schedule-date', 'change', populateScheduleTimes);
     var form = document.getElementById('checkout-form');
     if (form) form.addEventListener('submit', handleCheckoutSubmit);
 
-    // Escape backs out one layer at a time: customizer → checkout → cart → page.
+    // Escape backs out one layer at a time: success → customizer → checkout → cart → page.
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
+      var sOv = document.getElementById('success-overlay');
       var czOv = document.getElementById('customizer-overlay');
       var co = document.getElementById('checkout-overlay');
-      if (czOv && !czOv.hidden) closeCustomizer();
+      if (sOv && !sOv.hidden) closeSuccess();
+      else if (czOv && !czOv.hidden) closeCustomizer();
       else if (co && !co.hidden) closeCheckout();
       else closeCart();
     });

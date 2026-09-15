@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Via Mia Pizza Camden | Best Quality Pizzas in San Jose</title>
-    <meta name="description" content="Best Quality Pizzas and Fresh Food at an affordable Price. Made from only the freshest and finest Ingredients. Experience our delicious Pizza Masterpiece in San Jose, CA.">
+    <title>Via Mia Pizza Camden | Pizza Delivery &amp; Pickup, San Jose CA 95124</title>
+    <meta name="description" content="Via Mia Pizza - Camden Ave location, 5251 Camden Ave, San Jose, CA 95124. Order online for pickup or delivery. This is the Camden Ave store - not our Saratoga or Morgan Hill locations.">
+    <link rel="canonical" href="https://viamiacamden.com/">
     <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16x16.png">
@@ -16,22 +17,73 @@
     <meta name="apple-mobile-web-app-title" content="Via Mia Pizza">
     <link rel="stylesheet" href="css/styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Open Graph - so shared links/snippets show the right name and location -->
+    <meta property="og:type" content="restaurant.restaurant">
+    <meta property="og:site_name" content="Via Mia Pizza - Camden Ave">
+    <meta property="og:title" content="Via Mia Pizza Camden | Pizza Delivery & Pickup, San Jose CA 95124">
+    <meta property="og:description" content="Via Mia Pizza - Camden Ave location, 5251 Camden Ave, San Jose, CA 95124. Order online for pickup or delivery.">
+    <meta property="og:url" content="https://viamiacamden.com/">
+
+    <!-- Structured data: tells Google this page is a SPECIFIC, distinct restaurant
+         location (name/address/phone), separate from any other Via Mia location.
+         IMPORTANT: "name" below should match this location's Google Business
+         Profile listing name EXACTLY, character for character - a mismatch
+         between this and the Business Profile can hurt local search matching
+         instead of helping it. Verify/adjust "name" before relying on this. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Restaurant",
+      "name": "Via Mia Pizza - Camden Ave",
+      "url": "https://viamiacamden.com/",
+      "telephone": "+14082646222",
+      "servesCuisine": "Pizza",
+      "priceRange": "$$",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "5251 Camden Ave",
+        "addressLocality": "San Jose",
+        "addressRegion": "CA",
+        "postalCode": "95124",
+        "addressCountry": "US"
+      }
+    }
+    </script>
+
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TJLMJXN15W"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-TJLMJXN15W');
+    </script>
 </head>
 <body>
+    <div id="store-offline-banner" class="store-offline-banner" role="alert" hidden>
+        Sorry, we're unable to take online orders right now. Please call the store at
+        <a href="tel:408-264-6222">(408) 264-6222</a> to place your order.
+    </div>
+    <div id="store-hours-banner" class="store-offline-banner" role="status" hidden></div>
     <header class="navbar">
         <div class="nav-container">
-            <a href="#home" class="logo">
-                <img src="img/new logo.jpeg" alt="Via Mia Pizza" class="logo-img">
-            </a>
+            <div class="brand-group">
+                <a href="#home" class="logo">
+                    <img src="img/new logo.jpeg" alt="Via Mia Pizza" class="logo-img">
+                </a>
+                <div class="halal-badge">
+                    <img src="img/halal.webp" alt="Halal Certified" class="halal-img">
+                </div>
+            </div>
             <nav class="nav-links">
                 <a href="#menu">Menu</a>
                 <a href="coupons.html" target="_blank" rel="noopener">Coupons</a>
                 <a href="#contact">Contact</a>
             </nav>
             <div class="nav-buttons-container">
-                <div class="halal-badge">
-                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/07aa85b7-d78f-4921-4b30-48242c70e400/public" alt="Halal Certified" class="halal-img">
-                </div>
                 <div class="nav-buttons">
                     <a href="tel:408-264-6222" class="btn btn-outline">Call Now</a>
                     <button type="button" class="btn btn-primary js-order-online">Order Online</button>
@@ -70,7 +122,7 @@
                 <h1>Via Mia Pizza Camden</h1>
                 <p>Best Quality Pizzas and Fresh Food at an affordable Price. Made from only the freshest and finest Ingredients. Experience our delicious Pizza Masterpiece.</p>
                 <div class="hero-actions">
-                    <a href="#menu" class="btn btn-primary btn-large">Order Online</a>
+                    <a href="#menu" class="btn btn-primary btn-large js-order-online">Order Online</a>
                     <a href="#menu" class="btn btn-secondary btn-large">Menu</a>
                     <a href="tel:408-264-6222" class="btn btn-outline-white btn-large">Call Now</a>
                 </div>
@@ -386,27 +438,27 @@
                         <div id="appetizers-salads" class="menu-section-target">
                             <h4 class="menu-subcategory">Salads</h4>
                             <div class="menu-grid">
-                                <div class="menu-card">
+                                <div class="menu-card" data-choice="dressing">
                                     <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/3894628e-8cc2-4510-92d5-e3c608ef0c00/public" alt="Via Mia Chef Salad" class="menu-card-img" loading="lazy">
                                     <div class="menu-card-content"><h3>Via Mia Chef Salad</h3><p>Lettuce, ham, cucumber, tomatoes, cheese, olives, pepperoncini and carrots.</p><span class="price">$9.99</span></div>
                                 </div>
-                                <div class="menu-card">
+                                <div class="menu-card" data-choice="dressing">
                                     <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/1b663bcf-e269-4c79-55c7-b8c51ea83600/public" alt="Via Mia Garden Salad" class="menu-card-img" loading="lazy">
                                     <div class="menu-card-content"><h3>Via Mia Garden Salad</h3><p>Lettuce, tomatoes, cheese, artichoke hearts, olives, cucumber, pepperoncini and carrots.</p><span class="price">$8.99</span></div>
                                 </div>
-                                <div class="menu-card">
+                                <div class="menu-card" data-choice="dressing">
                                     <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/b6c34c04-0ec2-44d6-4dee-da9431162100/public" alt="Chicken Caesar Salad" class="menu-card-img" loading="lazy">
                                     <div class="menu-card-content"><h3>Chicken Caesar Salad</h3><p>Lettuce, Parmesan cheese, croutons, grilled chicken and Caesar dressing.</p><span class="price">$9.99</span></div>
                                 </div>
-                                <div class="menu-card">
+                                <div class="menu-card" data-choice="dressing">
                                     <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/0c42fcd0-0fe3-438a-b694-90b2c7ad1c00/public" alt="Via Mia Chicken Salad" class="menu-card-img" loading="lazy">
                                     <div class="menu-card-content"><h3>Via Mia Chicken Salad</h3><p>Lettuce, tomatoes, cheese, olives, cucumber, pepperoncini, carrots and grilled chicken.</p><span class="price">$10.99</span></div>
                                 </div>
-                                <div class="menu-card">
+                                <div class="menu-card" data-choice="dressing">
                                     <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/dcd979ed-3b4c-48d0-0eba-4e7f16802c00/public" alt="Via Mia Greek Salad" class="menu-card-img" loading="lazy">
                                     <div class="menu-card-content"><h3>Via Mia Greek Salad</h3><p>Lettuce, cherry tomatoes, onion, olives, cucumber, artichoke hearts, carrots, pepperoncini, and feta cheese.</p><span class="price">$9.99</span></div>
                                 </div>
-                                <div class="menu-card">
+                                <div class="menu-card" data-choice="dressing">
                                     <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/c33d007f-92d4-4c48-4fd1-ec83f3268d00/public" alt="Caesar Salad" class="menu-card-img" loading="lazy">
                                     <div class="menu-card-content"><h3>Caesar Salad</h3><p>Iceberg lettuce, croutons, Parmesan cheese, and Caesar dressing.</p><span class="price">$7.99</span></div>
                                 </div>
@@ -420,44 +472,52 @@
                             <div class="meals-pickup-badge">For Pickup Only</div>
                             <h4 class="menu-subcategory">Combo Deals</h4>
                             <div class="menu-grid">
-                                <div class="menu-card">
+                                <div class="menu-card" data-choice="meal" data-pizzas="1">
                                     <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/8694a6c8-7c55-4431-b6ac-d9b66b35e800/public" alt="Meal 1" class="menu-card-img" loading="lazy">
                                     <div class="menu-card-content">
                                         <h3>Meal 1</h3>
                                         <p>1 medium 1 topping pizza, cheesy bread and 2 liter soda.</p>
-                                        <span class="price">$22.99</span>
+                                        <span class="price">$24.99</span>
                                     </div>
                                 </div>
-                                <div class="menu-card">
+                                <div class="menu-card" data-choice="meal" data-pizzas="2">
                                     <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/6e683da2-8b3f-4d9c-38f6-5dddc6f10e00/public" alt="Meal 2" class="menu-card-img" loading="lazy">
                                     <div class="menu-card-content">
                                         <h3>Meal 2</h3>
                                         <p>2 medium 1 topping pizzas, cheesy bread and 2 liter soda.</p>
-                                        <span class="price">$30.99</span>
+                                        <span class="price">$34.99</span>
                                     </div>
                                 </div>
-                                <div class="menu-card">
+                                <div class="menu-card" data-choice="meal" data-pizzas="1">
                                     <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/4deab9a0-3d53-42b3-1206-898b293bda00/public" alt="Meal 3" class="menu-card-img" loading="lazy">
                                     <div class="menu-card-content">
                                         <h3>Meal 3</h3>
                                         <p>1 large 1 topping pizza, cheesy bread and 2 liter soda.</p>
-                                        <span class="price">$26.99</span>
+                                        <span class="price">$29.99</span>
                                     </div>
                                 </div>
-                                <div class="menu-card">
+                                <div class="menu-card" data-choice="meal" data-pizzas="2">
                                     <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/161f8812-68f9-411e-4740-661b3782c200/public" alt="Meal 4" class="menu-card-img" loading="lazy">
                                     <div class="menu-card-content">
                                         <h3>Meal 4</h3>
                                         <p>2 large 1 topping pizzas, cheesy bread and 2 liter soda.</p>
-                                        <span class="price">$36.99</span>
+                                        <span class="price">$41.99</span>
                                     </div>
                                 </div>
-                                <div class="menu-card">
+                                <div class="menu-card" data-choice="meal" data-pizzas="1" data-wings="true">
                                     <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/41c45687-9f70-44ef-a1a3-da8f7773c400/public" alt="Meal 5" class="menu-card-img" loading="lazy">
                                     <div class="menu-card-content">
                                         <h3>Meal 5</h3>
                                         <p>1 medium 1 topping pizza, 10 wings, garlic bread and 2 liter soda.</p>
-                                        <span class="price">$29.99</span>
+                                        <span class="price">$34.99</span>
+                                    </div>
+                                </div>
+                                <div class="menu-card" data-choice="meal" data-pizzas="1" data-wings="true">
+                                    <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/44c10320-556d-4a84-e013-7df88793e100/public" alt="Meal 6" class="menu-card-img" loading="lazy">
+                                    <div class="menu-card-content">
+                                        <h3>Meal 6</h3>
+                                        <p>1 large 1 topping pizza, 10 wings, garlic bread and 2 liter soda.</p>
+                                        <span class="price">$37.99</span>
                                     </div>
                                 </div>
                             </div>
@@ -499,11 +559,11 @@
                         <div id="beverages" class="menu-section-target">
                             <h4 class="menu-subcategory">Beverages</h4>
                             <div class="menu-grid">
-                                <div class="menu-card">
+                                <div class="menu-card" data-choice="soda">
                                     <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/65d9ffce-8b74-4e5d-14d4-7b2710502400/public" alt="12 oz. Canned Soda" class="menu-card-img" loading="lazy">
                                     <div class="menu-card-content"><h3>12 oz. Canned Soda</h3><p>Assorted varieties available.</p><span class="price">$1.49</span></div>
                                 </div>
-                                <div class="menu-card">
+                                <div class="menu-card" data-choice="soda">
                                     <img src="https://imagedelivery.net/S4Dv_qD_dD32Es9cECvglg/a7154ed3-c440-4adf-32c5-ff7122baf400/public" alt="2 Liter Bottle Drink" class="menu-card-img" loading="lazy">
                                     <div class="menu-card-content"><h3>2 Liter Bottle Drink</h3><p>Assorted varieties available.</p><span class="price">$3.99</span></div>
                                 </div>
@@ -558,7 +618,7 @@
                 <h4>Quick Links</h4>
                 <a href="#menu">Menu</a>
                 <a href="coupons.html" target="_blank" rel="noopener">Coupons</a>
-                <a href="#menu">Order Online</a>
+                <a href="#menu" class="js-order-online">Order Online</a>
             </div>
             <div class="footer-contact">
                 <h4>Contact</h4>
@@ -586,13 +646,15 @@
         </div>
 
         <div class="cart-items" id="cart-items">
-            <p class="cart-empty">Your cart is empty. Add items from the menu.</p>
+            <p class="cart-empty">Your cart is empty.</p>
+            <button type="button" id="cart-browse-btn" class="btn btn-primary btn-large cart-browse-btn">Browse the menu</button>
         </div>
 
         <div class="cart-summary" id="cart-summary" hidden>
+            <p class="cart-delivery-min-warning" id="cart-delivery-min-warning" hidden></p>
             <div class="cart-row"><span>Subtotal</span><span id="cart-subtotal">$0.00</span></div>
             <div class="cart-row cart-row-delivery" id="cart-delivery-row" hidden><span>Delivery fee</span><span id="cart-delivery">$0.00</span></div>
-            <div class="cart-row"><span>Tax (9.375%)</span><span id="cart-tax">$0.00</span></div>
+            <div class="cart-row"><span>Tax (<span id="cart-tax-rate">10</span>%)</span><span id="cart-tax">$0.00</span></div>
             <div class="cart-row cart-total"><span>Total</span><span id="cart-total">$0.00</span></div>
             <button type="button" class="btn btn-primary btn-large btn-checkout" id="cart-checkout-btn">Checkout</button>
         </div>
@@ -662,15 +724,77 @@
                     <label for="co-address">Delivery address</label>
                     <input type="text" id="co-address" name="address" autocomplete="street-address">
                 </div>
+                <div class="field checkout-paytype">
+                    <label>When do you want this?</label>
+                    <label class="paytype-option">
+                        <input type="radio" name="when-type" value="asap" id="co-when-asap" checked> As soon as possible
+                    </label>
+                    <label class="paytype-option">
+                        <input type="radio" name="when-type" value="scheduled" id="co-when-scheduled"> Schedule for later
+                    </label>
+                    <div class="field-schedule" id="co-schedule-fields" hidden>
+                        <select id="co-schedule-date" aria-label="Pickup/delivery date"></select>
+                        <select id="co-schedule-time" aria-label="Pickup/delivery time"></select>
+                        <p class="checkout-schedule-note">We'll have it ready at this time - online ordering hours: 8 AM - 8:30 PM daily for delivery, 8 AM - 8:45 PM daily for pickup.</p>
+                    </div>
+                </div>
+                <div class="field checkout-paytype">
+                    <label>Payment</label>
+                    <label class="paytype-option">
+                        <input type="radio" name="pay-type" value="card" checked> Pay now with card
+                    </label>
+                    <label class="paytype-option">
+                        <input type="radio" name="pay-type" value="later" id="co-paytype-later">
+                        <span id="co-paytype-later-label">Pay at counter</span>
+                    </label>
+                </div>
                 <div class="field">
+                    <label for="co-notes">Order notes (optional)</label>
+                    <textarea id="co-notes" maxlength="120" rows="2" placeholder="e.g. ring doorbell, extra napkins"></textarea>
+                </div>
+                <div class="field" id="co-card-field">
                     <label>Card details</label>
                     <div id="card-element" class="card-element"></div>
                 </div>
+                <p class="checkout-paylater-note" id="co-paylater-note" hidden>
+                    Name, phone, and email are required to place an order without paying now — this
+                    helps us confirm real orders and avoid no-shows. Your order will show as
+                    <strong>unpaid</strong> until you pay at the counter or hand the driver payment
+                    at delivery.
+                </p>
                 <div class="checkout-total-line">Total due: <strong id="co-total">$0.00</strong></div>
                 <div class="checkout-error" id="checkout-error" hidden></div>
                 <button type="submit" class="btn btn-primary btn-large" id="co-pay-btn">Pay Now</button>
                 <p class="checkout-secure">🔒 Secure payment processed by Stripe</p>
             </form>
+        </div>
+    </div>
+
+    <!-- Order success modal -->
+    <div class="success-overlay" id="success-overlay" hidden>
+        <div class="success-modal" role="dialog" aria-modal="true" aria-label="Order confirmed">
+            <button type="button" class="checkout-close" id="success-close" aria-label="Close">&#x2715;</button>
+            <div class="success-icon">
+                <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <h2>Order Placed!</h2>
+            <p class="success-message" id="success-message">Thank you! Your payment was received. We'll text you when it's ready!</p>
+            <div class="success-ref" id="success-ref" hidden>
+                <span class="success-ref-label">Order reference</span>
+                <strong id="success-ref-id"></strong>
+            </div>
+            <button type="button" class="btn btn-primary btn-large" id="success-done-btn">Done</button>
+        </div>
+    </div>
+
+    <!-- Simple two-button confirm prompt (e.g. "schedule for later?") - replaces the browser's plain confirm() so it looks like part of the site. -->
+    <div class="confirm-overlay" id="confirm-overlay" hidden>
+        <div class="confirm-modal" role="dialog" aria-modal="true" aria-label="Please confirm">
+            <p class="confirm-message" id="confirm-message"></p>
+            <div class="confirm-actions">
+                <button type="button" class="btn btn-outline" id="confirm-cancel-btn">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirm-proceed-btn">Proceed</button>
+            </div>
         </div>
     </div>
 

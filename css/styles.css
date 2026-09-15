@@ -1,3 +1,30 @@
+
+:root { --banner-offset: 0px; } /* set by js/cart.js updateBannerOffset() to the current total height of visible red/amber banners, so the fixed navbar (and anything else pinned to the viewport top) shifts down instead of being covered */
+
+/* Store-offline banner - shown when the store's bridge hasn't phoned home
+   recently (see js/config.js storeStatusEndpoint / cart.js checkStoreStatus). */
+.store-offline-banner {
+    background: #B71C1C;
+    color: #fff;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.92rem;
+    padding: 0.65rem 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 2000;
+}
+.store-offline-banner a { color: #fff; text-decoration: underline; }
+.store-offline-banner[hidden] { display: none !important; }
+/* Same layout as the offline banner, but amber - used for the non-blocking
+   "orders before 10:50 AM ready starting at 10:50 AM" note, so it doesn't
+   read as alarming as the red "we're closed"/"can't take orders" banners. */
+.store-offline-banner.hours-note { background: #EF6C00; }
+
+.field-schedule { margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.field-schedule select { flex: 1 1 auto; min-width: 140px; }
+.checkout-schedule-note { flex-basis: 100%; font-size: 0.8rem; color: var(--text-muted, #555); margin: 0.35rem 0 0; }
+
 :root {
     --primary-color: #C62828; /* Professional Deep Red */
     --primary-hover: #B71C1C;
@@ -153,7 +180,7 @@ p {
 /* Navbar */
 .navbar {
     position: fixed;
-    top: 0;
+    top: var(--banner-offset, 0px);
     left: 0;
     width: 100%;
     background-color: rgba(255, 255, 255, 0.95);
@@ -174,6 +201,13 @@ p {
     max-width: 1200px;
     margin: 0 auto;
     padding: 16px 20px;
+}
+
+.brand-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
 }
 
 .logo {
@@ -335,7 +369,7 @@ p {
 /* PWA Install Banner */
 .pwa-banner {
     position: fixed;
-    top: 72px;
+    top: calc(72px + var(--banner-offset, 0px));
     left: 0;
     width: 100%;
     z-index: 998;
@@ -467,7 +501,7 @@ p {
     justify-content: center;
     text-align: center;
     padding: 120px 20px 60px;
-    background-image: url('../img/hero-pizza.png');
+    background-image: url('../img/hero-pizza.webp');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -828,7 +862,7 @@ footer {
 .menu-sidebar {
     width: 100%;
     position: sticky;
-    top: 70px;
+    top: calc(70px + var(--banner-offset, 0px));
     z-index: 90;
     background-color: var(--white);
     padding: 10px 0;
@@ -1108,6 +1142,7 @@ footer {
     padding: 1rem 1.5rem;
 }
 .cart-empty { color: var(--text-muted); text-align: center; margin-top: 2rem; }
+.cart-browse-btn { display: block; width: 100%; margin-top: 1rem; }
 .cart-item {
     display: grid;
     grid-template-columns: 1fr auto auto auto;
@@ -1164,6 +1199,17 @@ footer {
     border-top: 1px solid #ddd;
 }
 .btn-checkout { width: 100%; margin-top: 0.75rem; }
+.btn-checkout:disabled { opacity: 0.5; cursor: not-allowed; }
+.cart-delivery-min-warning {
+    background: #FFF8E1;
+    color: #8A6D00;
+    border: 1px solid #FFE7A0;
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.8rem;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    margin-bottom: 0.85rem;
+}
 
 /* Checkout modal */
 .checkout-overlay {
@@ -1202,19 +1248,50 @@ footer {
     margin-bottom: 0.3rem;
     font-size: 0.9rem;
 }
-.checkout-modal input {
+.checkout-modal input,
+.checkout-modal textarea {
     width: 100%;
     padding: 0.65rem 0.75rem;
     border: 1px solid #ddd;
     border-radius: var(--radius-sm);
     font-family: inherit;
     font-size: 0.95rem;
+    resize: vertical;
 }
-.checkout-modal input:focus {
+.checkout-modal input:focus,
+.checkout-modal textarea:focus {
     outline: none;
     border-color: var(--primary-color);
     box-shadow: 0 0 0 3px rgba(198,40,40,0.12);
 }
+.checkout-paytype {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.paytype-option {
+    display: flex !important;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+    font-size: 0.92rem;
+    cursor: pointer;
+}
+.paytype-option input[type="radio"] {
+    width: auto;
+    accent-color: var(--primary-color);
+}
+.checkout-paylater-note {
+    background: var(--bg-light);
+    border: 1px solid #eee;
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 0.8rem;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+    margin-bottom: 1rem;
+}
+.checkout-paylater-note strong { color: var(--secondary-color); }
 .checkout-total-line {
     margin: 1rem 0;
     font-size: 1.1rem;
@@ -1236,6 +1313,111 @@ footer {
     font-size: 0.82rem;
     margin-top: 0.85rem;
 }
+
+/* Order success modal */
+.success-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+.success-overlay[hidden] { display: none !important; }
+.success-modal {
+    position: relative;
+    background: var(--white);
+    border-radius: var(--radius-md);
+    width: 100%;
+    max-width: 400px;
+    padding: 2.25rem 2rem 2rem;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+    animation: successPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes successPop {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+.success-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 1.1rem;
+    border-radius: 50%;
+    background: var(--accent-color);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: successIconPop 0.4s 0.1s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes successIconPop {
+    from { transform: scale(0); }
+    to { transform: scale(1); }
+}
+.success-modal h2 { color: var(--secondary-color); margin-bottom: 0.5rem; }
+.success-message {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 1.25rem;
+}
+.success-ref {
+    background: var(--bg-light);
+    border: 1px solid #eee;
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.9rem;
+    margin-bottom: 1.25rem;
+    display: inline-block;
+}
+.success-ref-label {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 0.15rem;
+}
+.success-ref strong {
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    color: var(--secondary-color);
+    word-break: break-all;
+}
+.success-modal .btn-large { width: 100%; }
+
+/* Simple two-button confirm prompt (e.g. "schedule for later?") */
+.confirm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1250;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+.confirm-overlay[hidden] { display: none !important; }
+.confirm-modal {
+    background: var(--white);
+    border-radius: var(--radius-md);
+    width: 100%;
+    max-width: 380px;
+    padding: 1.75rem 1.5rem;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+    animation: successPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.confirm-message {
+    color: var(--secondary-color);
+    font-size: 1rem;
+    line-height: 1.5;
+    margin-bottom: 1.25rem;
+}
+.confirm-actions { display: flex; gap: 0.75rem; }
+.confirm-actions .btn { flex: 1; }
 
 /* Pizza customizer modal (ToGo-style crust / sauce / options) */
 .customizer-overlay {

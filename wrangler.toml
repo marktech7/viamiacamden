@@ -1,0 +1,7 @@
+name = "viamiacamden"
+compatibility_date = "2026-08-24"
+pages_build_output_dir = "."
+
+[[kv_namespaces]]
+binding = "PENDING_ORDERS"
+id = "5137725ddb1546899c58af9572d540f3"

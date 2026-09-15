@@ -1,99 +1,183 @@
-# Via Mia — Stripe Checkout Setup
+# Via Mia Camden — Website + Checkout + POS Bridge
 
-A real shopping cart + card checkout on the static site, using **Stripe** for payment.
+Handoff reference for whoever works on this next. For the full history of
+*why* things are the way they are (bugs found, decisions made, dates), see
+`CHANGELOG.md` in this folder — this doc is the current-state summary;
+CHANGELOG.md is the story of how it got here.
 
-Stripe's recommended flow for an inline (non-redirect) card field is
-**PaymentIntents**:
+## What this is
+
+A static site (Cloudflare Pages) for Via Mia Pizza Camden with a real
+shopping cart, Stripe checkout (live payments), and a bridge that feeds
+completed online orders directly into the store's Pics91 POS (Order Entry)
+without anyone re-typing them.
+
+**Live site:** https://viamiacamden.pages.dev
+**Repo:** `github.com/marktech7/viamiacamden` (git-connected only loosely —
+see "How deploys actually happen" below, deploys are currently manual, not
+git-push-triggered)
+**Cloudflare project name:** `viamiacamden`
+
+## Architecture
 
 ```
-Browser (static cart)                      Pages Function /api/checkout        Stripe
-─────────────────────                      ────────────────────────────        ──────
-cart.js builds the cart
-   │  click "Pay Now"
-   │
-   ├─ POST /api/checkout { items, ... } ──► recompute total, then
-   │                                        POST api.stripe.com/v1/payment_intents
-   │                                        with the SECRET key (sk_...)
-   │◄──────── { success, clientSecret } ────┘
-   │
-   │  Stripe.js shows a secure card field (card data never touches our code)
-   │  stripe.confirmCardPayment(clientSecret, { payment_method: { card } })
-   │  ─────────────────────────────────────────────────────────────────────►
-   │◄──────────────────────── { paymentIntent } ────────────────────────────
-   │
-   └─ show order reference, clear cart
+Browser (this site)                    Cloudflare Pages Functions              Store PC
+────────────────────                    ─────────────────────────              ────────
+cart.js: cart, checkout modal,
+Stripe Elements card field
+        │
+        ├─ POST /api/checkout ────────► checkout.js
+        │                                 - recomputes total server-side
+        │                                 - branches on paymentMethod:
+        │                                   'card'  -> creates a Stripe
+        │                                              PaymentIntent, writes
+        │                                              KV status:'awaiting_payment'
+        │                                   'later' -> writes KV status:'paid'
+        │                                              directly, no Stripe at all
+        │                                              (pay at counter / on delivery)
+        │◄── clientSecret (card) or id (later) ──┘
+        │
+        │  (card path only) stripe.confirmCardPayment(...)
+        │  ─────────────────────────────────────────────────► Stripe
+        │
+        │                               stripe-webhook.js
+        │                                 Stripe calls this on
+        │                                 payment_intent.succeeded (signed) ->
+        │                                 flips KV entry to status:'paid'
+        │
+        │                               pending-orders.js          <--poll--  Import-OnlineOrders.ps1
+        │                                 GET: list status:'paid' orders       (Task Scheduler, every 1 min)
+        │                                 POST: acknowledge/remove one  <--ack---  inserts into Pics91 SQL Server,
+        │                                                                          commits, acks back
+        │
+        │                               order-audit.js             <--poll--  Verify-OnlineOrders.ps1
+        │                                 lists every payment Stripe          (Task Scheduler, every 10 min)
+        │                                 says actually succeeded              cross-checks against tbl_Orders,
+        │                                                                      alerts on anything missed
 ```
 
-The site is on **Cloudflare Pages**, so the server bit is a **Pages Function**
-(`functions/api/checkout.js`) — it deploys with the site, same domain, no CORS.
+Existing "Pics91 Order Processor" Windows Service (pre-existing, not part of
+this project) auto-promotes the imported `Status=14` orders to normal
+`Status=1` within about a minute. Staff see them in Order Entry → Trans List
+→ Outstanding, same as a phone order.
 
-**Why the server bit is unavoidable:** creating the PaymentIntent needs your **secret
-key**, and a static site can't hold a secret safely. The Function also **recomputes
-the order total** so the price can't be tampered with in the browser.
+**The POS-side half of this lives in a separate location** —
+`C:\ABS\Systems\OnlineOrderBridge\` on the store's server PC, with its own
+`INTEGRATION.md` and `CHANGELOG.md`. Read that before touching the bridge.
 
----
+## Repo layout (this folder)
 
-## Step 1 — Keys
+| Path | Purpose |
+|---|---|
+| `index.html`, `coupons.html` | The two pages |
+| `js/cart.js` | Cart, checkout modal, Stripe Elements, pay-later flow |
+| `js/config.js` | Publishable key, tax rate, delivery fee/minimum (client display only - not authoritative, see below) |
+| `js/scripts.js` | Non-cart page behavior (nav, scroll-spy, etc.) |
+| `css/styles.css` | All styling |
+| `sw.js` | Service worker - **bump `CACHE_NAME` on every deploy that touches HTML/CSS/JS**, or returning visitors get stale cached files (see "Gotchas" below) |
+| `functions/api/checkout.js` | Recomputes total, branches Stripe card vs. pay-later, writes to `PENDING_ORDERS` KV |
+| `functions/api/stripe-webhook.js` | Confirms real Stripe payments, flips KV to `paid` |
+| `functions/api/pending-orders.js` | What the store's bridge script polls |
+| `functions/api/order-audit.js` | What the store's missed-order safety net polls |
+| `img/` | All images - keep new ones small (WebP, resized to actual display size - see CHANGELOG for the image-optimization pass) |
+| `CHANGELOG.md` | Full history, most recent first |
+| `wrangler.toml` | KV namespace binding (`PENDING_ORDERS`) |
 
-Test keys from your dashboard (<https://dashboard.stripe.com/test/apikeys>, TEST mode):
-- **Publishable:** `pk_test_...` — goes in `js/config.js` (`stripePublishableKey`).
-- **Secret:** `sk_test_...` — goes ONLY in Cloudflare (Step 2). Never in the repo.
+## How deploys actually happen
 
-> Stripe keys are `pk_`/`sk_`. Publishable is safe in the browser; secret must stay
-> server-side.
+**There is no CI/CD.** GitHub is not wired to auto-deploy (confirmed
+`origin/main` is several commits behind local — don't trust it as "what's
+live"). Every deploy is a manual command run from this folder:
 
----
+```powershell
+npx wrangler pages deploy . --project-name viamiacamden --branch main --commit-dirty=true
+```
 
-## Step 2 — Add the SECRET key to Cloudflare Pages
+Whoever runs this needs `wrangler` authenticated against the Cloudflare
+account that owns this project (`wrangler login`, or an already-authenticated
+machine - check with `npx wrangler whoami`).
 
-Cloudflare dashboard → your Pages project → **Settings → Environment variables**:
+**Checklist for any change that touches HTML/CSS/JS:**
+1. Make the edit.
+2. If you touched `index.html`, `coupons.html`, `css/styles.css`, or any
+   `js/*.js` file, **bump `CACHE_NAME` in `sw.js`** (e.g. `via-mia-v9` →
+   `v10`). Skipping this means returning visitors keep running old cached
+   code until their browser eventually re-checks on its own - which can take
+   a while, and has caused real confusion during this project (see
+   CHANGELOG "still ugly popup" entries).
+3. Add a `CHANGELOG.md` entry - date, what changed, why.
+4. Run the deploy command above.
+5. Verify against the **live** URL with `curl`, not by trusting the deploy
+   output alone - e.g.:
+   ```powershell
+   curl -s https://viamiacamden.pages.dev/js/config.js | Select-String "stripePublishableKey"
+   curl -s https://viamiacamden.pages.dev/sw.js | Select-String "CACHE_NAME"
+   ```
+6. For anything payment-related, test with a real browser + hard refresh
+   (Ctrl+Shift+R) before considering it done - `curl` proves the file
+   deployed, not that the UI works.
 
-| Variable | Value | Notes |
-|----------|-------|-------|
-| `STRIPE_SECRET_KEY` | `sk_test_xxxxxxxx` | **Mark as Secret / encrypted** |
-| `TAX_RATE` | `0.09375` | optional (default) |
-| `DELIVERY_FEE` | `5` | optional (default) |
+**Environment gotcha on this dev machine specifically:** this folder lives on
+a network share (`\\vmware-host\...`). The Edit/Write tools used by Claude
+Code fail on that path with an `fchmod` error - map it to a drive letter
+first (`net use W: "\\vmware-host\Shared Folders\SHARED VM\Pics9.1-original - Copy"`)
+and edit via `W:\index\...`, or edit locally and `Copy-Item` over. Also ran
+out of disk space on `C:` once mid-project - `npm cache clean --force` freed
+enough room; check `Get-PSDrive C` if `npx` starts failing with `ENOSPC`.
 
-Save and redeploy so the Function picks them up.
+## Environment variables / secrets (Cloudflare Pages → Settings → Environment variables)
 
----
+Currently set (confirmed via `wrangler pages secret list`):
 
-## Step 3 — Test
+| Variable | Set? | Purpose |
+|---|---|---|
+| `STRIPE_SECRET_KEY` | ✅ Encrypted | **LIVE** mode (`sk_live_...`) as of 2026-08-27 - real charges |
+| `STRIPE_WEBHOOK_SECRET` | ✅ Encrypted | Matches a **live-mode** webhook endpoint registered in Stripe (test/live webhooks are separate registrations) |
+| `BRIDGE_SHARED_SECRET` | ✅ Encrypted | Must match `$BridgeKey` in the store PC's `bridge-config.json` |
+| `TAX_RATE` | ❌ not set | Falls back to the code default in `checkout.js` (currently `0.10`) |
+| `DELIVERY_FEE` | ❌ not set | Falls back to code default (currently `4`) |
+| `DELIVERY_MINIMUM` | ❌ not set | Falls back to code default (currently `22`) |
 
-1. Run locally with the Functions runtime: `npx wrangler pages dev .`
-   (plain `python -m http.server` serves the site but NOT `/api/checkout`.)
-2. Add items → choose Pickup/Delivery → **Checkout** → fill name/phone/email → enter card
-   in the Stripe field → **Pay Now**.
-3. Use a Stripe **test card** (e.g. `4242 4242 4242 4242`, any future expiry, any CVC,
-   any ZIP). Use `4000 0000 0000 0002` to test a decline.
-4. The PaymentIntent appears in your Stripe dashboard (Test mode → Payments); the
-   success popup shows the `paymentIntent.id` (`pi_...`).
+**To change tax rate / delivery fee / delivery minimum:** either (a) set the
+corresponding Cloudflare env var (no code change, no redeploy of code needed
+- but Cloudflare env var changes still need the project redeployed at least
+once to take effect on the live Function), or (b) edit the fallback default
+directly in `functions/api/checkout.js` and redeploy. **Either way, also
+update `js/config.js`'s matching value** (`taxRate`, `deliveryFee`,
+`deliveryMinimum`) - it's a separate, client-side-only copy used for display
+and the pre-submit UX checks; `checkout.js` is what actually enforces
+amounts, `config.js` just needs to agree with it so the UI doesn't show a
+different number than what gets charged.
 
----
+The publishable key (`js/config.js` → `stripePublishableKey`) is **not** a
+secret - it's meant to be public - but it must be the `pk_live_...` key
+matching whichever `STRIPE_SECRET_KEY` mode is currently set. Mismatched
+test/live keys between client and server break checkout entirely (the two
+modes are completely separate in Stripe, not just a flag).
 
-## Step 4 — Go live (later)
+## Current feature set (as of 2026-08-27 - check CHANGELOG.md for anything newer)
 
-You can switch to a live account anytime. Then:
-1. Dashboard → toggle off **Test mode** → copy `pk_live_...` and `sk_live_...`.
-2. Set `stripePublishableKey` in `js/config.js` to the **live publishable** key.
-3. In Cloudflare env, set `STRIPE_SECRET_KEY` to the **live secret** key; redeploy.
-4. `js/cart.js` always loads Stripe.js from `https://js.stripe.com/v3/` — the key
-   prefix selects test/live mode, so no code change is needed there.
+- Cart + Stripe Elements checkout (live payments)
+- **Pay at counter / Pay upon delivery** - skips Stripe, order still reaches
+  the POS immediately but shows an open/unpaid balance in Order Entry until
+  settled in person. Name/phone/email (+address for delivery) still
+  required - the only fraud/no-show check since no card is charged.
+- **$22 delivery-only minimum order** (food subtotal, before tax/fee) -
+  enforced server-side, no minimum for pickup.
+- PWA install banner, offline-capable via service worker cache
+- Google Analytics (`gtag.js`, `G-TJLMJXN15W`)
+- Missed-order safety net comparing Stripe's real payment record against
+  what actually landed in the POS (store-side, see
+  `OnlineOrderBridge\INTEGRATION.md`)
 
----
+## Testing without real money
 
-## Files
-
-| File | Purpose |
-|------|---------|
-| `js/config.js` | Publishable key + endpoint + tax/delivery settings |
-| `js/cart.js` | Cart logic, auto-wires menu cards, mounts the Stripe card field, confirms payment with Stripe.js |
-| `functions/api/checkout.js` | Pages Function: recompute total, create a PaymentIntent with the secret key |
-| `index.html` `#card-element`, `css/styles.css` | Card field container + cart/checkout UI |
-
-## Notes
-
-- Customer **name / phone / email / address** are sent to the Function and stored on
-  the PaymentIntent as `metadata` (visible in your Stripe dashboard).
-- Card data is entered in Stripe Elements' hosted iframe field, so raw card numbers
-  never reach our code (lowest PCI burden).
+There's no test-mode toggle anymore now that live keys are in place - you'd
+need to temporarily swap `STRIPE_SECRET_KEY` (Cloudflare) and
+`stripePublishableKey` (`config.js`) back to their `sk_test_`/`pk_test_`
+pair to test card payments without charging a real card. The "pay at
+counter"/"pay upon delivery" path never touches Stripe either way, so it's
+always safe to test for free - just remember to clean up any test order
+from the real POS database afterward (see `OnlineOrderBridge\INTEGRATION.md`
+→ "Troubleshooting" for the cleanup SQL) since it does reach production
+Order Entry.
